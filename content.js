@@ -1974,3 +1974,174 @@ window.MODULES.m1 = {
 
   window.SIMS = SIMS;
 })();
+/* أدوات: حاسبات هندسية + دفتر ملاحظات + مشاريع */
+(function () {
+  "use strict";
+
+  var NOTE_KEY = "mp_notes_v1", PROJ_KEY = "mp_projects_v1";
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
+  function fmt(n, d) { if (!isFinite(n)) return "—"; return n.toFixed(d == null ? 2 : d); }
+
+  var CALCS = [
+    {
+      id: "ohm", title: "قانون أوم والقدرة",
+      formula: "I = V ÷ R    ·    P = V × I",
+      inputs: [{ k: "v", label: "الجهد V (فولت)", val: 12 }, { k: "r", label: "المقاومة R (أوم)", val: 24 }],
+      run: function (v) { var I = v.v / v.r, P = v.v * I; return [["التيار I", fmt(I) + " أمبير"], ["القدرة P", fmt(P, 1) + " وات"]]; }
+    },
+    {
+      id: "res", title: "مقاومتين: توالي وتوازي",
+      formula: "توالي: R = R1 + R2    ·    توازي: 1/R = 1/R1 + 1/R2",
+      inputs: [{ k: "r1", label: "R1 (أوم)", val: 10 }, { k: "r2", label: "R2 (أوم)", val: 10 }],
+      run: function (v) {
+        var s = v.r1 + v.r2, p = (v.r1 * v.r2) / (v.r1 + v.r2);
+        return [["على التوالي", fmt(s) + " أوم"], ["على التوازي", fmt(p) + " أوم"]];
+      }
+    },
+    {
+      id: "motor", title: "تيار الموتور المقنن",
+      formula: "I = (P × 1000) ÷ (√3 × U × η × cos φ)",
+      inputs: [
+        { k: "p", label: "القدرة (كيلووات)", val: 7.5 }, { k: "u", label: "جهد الخط (فولت)", val: 400 },
+        { k: "eta", label: "الكفاءة η", val: 0.87 }, { k: "cos", label: "معامل القدرة cos φ", val: 0.82 }
+      ],
+      run: function (v) {
+        var I = (v.p * 1000) / (1.732 * v.u * v.eta * v.cos);
+        return [["التيار المقنن", fmt(I, 1) + " أمبير"], ["ملاحظة", "الاسمبلت هو الحكم في الضبط"]];
+      }
+    },
+    {
+      id: "vd", title: "هبوط الجهد",
+      formula: "ΔU = √3 × I × L × (R × cos φ)   [3 فاز]",
+      inputs: [
+        { k: "i", label: "التيار (أمبير)", val: 30 }, { k: "l", label: "الطول (متر)", val: 50 },
+        { k: "r", label: "مقاومة الكابل (أوم/كم)", val: 0.727 }, { k: "cos", label: "cos φ", val: 0.85 }
+      ],
+      run: function (v) {
+        var Lkm = v.l / 1000;
+        var dU = 1.732 * v.i * Lkm * (v.r * v.cos);
+        return [["هبوط الجهد", fmt(dU, 1) + " فولت"], ["النسبة من 400 فولت", fmt(dU / 400 * 100, 1) + " %"]];
+      }
+    },
+    {
+      id: "tr", title: "تحويل وحدات التبريد",
+      formula: "1 طن تبريد (TR) = 3.517 كيلووات",
+      inputs: [{ k: "tr", label: "طن تبريد (TR)", val: 5 }],
+      run: function (v) { return [["بالكيلووات", fmt(v.tr * 3.517, 2) + " kW"], ["بـ BTU/ساعة", fmt(v.tr * 12000, 0) + " BTU/h"]]; }
+    },
+    {
+      id: "cyl", title: "أسطوانة هيدروليكية: قوة وسرعة",
+      formula: "F = p × A × η    ·    v = Q ÷ A",
+      inputs: [
+        { k: "p", label: "الضغط (بار)", val: 140 }, { k: "d", label: "قطر المكبس (مم)", val: 63 },
+        { k: "q", label: "التدفق (لتر/دقيقة)", val: 10 }, { k: "eta", label: "الكفاءة η", val: 0.8 }
+      ],
+      run: function (v) {
+        var A = Math.PI / 4 * v.d * v.d;
+        var F = (v.p * 1e5) * (A * 1e-6) * v.eta / 1000;
+        var sp = (v.q / 60000) / (A * 1e-6) * 1000;
+        return [["القوة", fmt(F, 1) + " كيلو نيوتن"], ["السرعة", fmt(sp, 0) + " مم/ث"]];
+      }
+    }
+  ];
+
+  function calcHTML(c) {
+    return '<div class="calc-card" data-calc="' + c.id + '">' +
+      "<h3>" + esc(c.title) + "</h3>" +
+      '<div class="calc-formula">' + esc(c.formula) + "</div>" +
+      c.inputs.map(function (i) {
+        return '<div class="sim-row"><label>' + esc(i.label) + '</label><input type="number" step="any" class="calc-in" data-k="' + i.k + '" value="' + i.val + '"></div>';
+      }).join("") +
+      '<div class="calc-out"></div></div>';
+  }
+
+  function initCalcs(root) {
+    CALCS.forEach(function (c) {
+      var box = root.querySelector('[data-calc="' + c.id + '"]');
+      if (!box) return;
+      var out = box.querySelector(".calc-out");
+      function upd() {
+        var v = {};
+        c.inputs.forEach(function (i) { v[i.k] = num(box.querySelector('[data-k="' + i.k + '"]').value, i.val); });
+        try {
+          out.innerHTML = c.run(v).map(function (r) {
+            return '<div class="calc-row"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>";
+          }).join("");
+        } catch (e) { out.innerHTML = '<div class="calc-row"><span>تحقق من الأرقام</span></div>'; }
+      }
+      Array.prototype.forEach.call(box.querySelectorAll(".calc-in"), function (inp) { inp.addEventListener("input", upd); });
+      upd();
+    });
+  }
+
+  /* ---------- notes ---------- */
+  function loadNotes() { try { return JSON.parse(localStorage.getItem(NOTE_KEY) || "[]"); } catch (e) { return []; } }
+  function saveNotes(n) { try { localStorage.setItem(NOTE_KEY, JSON.stringify(n)); } catch (e) {} }
+  function loadProjects() { try { return JSON.parse(localStorage.getItem(PROJ_KEY) || "{}"); } catch (e) { return {}; } }
+  function saveProjects(p) { try { localStorage.setItem(PROJ_KEY, JSON.stringify(p)); } catch (e) {} }
+
+  var PROJECTS = [
+    "لوحة تشغيل وإيقاف لموتور بكونتاكتور وأوفرلود",
+    "دايرة عكس حركة مع تقفيل كهربي وميكانيكي",
+    "ستار-دلتا بثلاث كونتاكتورات وتايمر",
+    "دايرة لادر للوحة التشغيل نفسها على PLC",
+    "حساس وعدّاد قطع على سير مع عداد CTU",
+    "أسطوانة هيدروليكية بصمام 5/2 ومحاكاة قوة",
+    "حصر كميات لوحدة إنارة من رسمة",
+    "تقرير عطل: من العَرَض للسبب الجذري"
+  ];
+
+  window.renderTools = function () {
+    var notes = loadNotes(), proj = loadProjects();
+    var html = '<div class="unit-head"><h1>أدوات</h1><div class="meta"><span>حاسبات + دفتر ملاحظات + مشاريع</span></div></div>' +
+      '<div class="section-title"><h2>حاسبات هندسية</h2><span>' + CALCS.length + " حاسبة</span></div>" +
+      CALCS.map(calcHTML).join("") +
+      '<div class="section-title"><h2>دفتر ملاحظاتي</h2></div>' +
+      '<div class="about-card"><textarea id="noteInput" class="note-input" placeholder="اكتب ملاحظة: قراءة، سؤال، فكرة مشروع..."></textarea>' +
+      '<button class="btn primary" id="noteAdd" style="margin-top:10px">حفظ الملاحظة</button>' +
+      '<div id="notesList" class="notes-list"></div></div>' +
+      '<div class="section-title"><h2>مشاريع أعملها بنفسي</h2><span id="projCount"></span></div>' +
+      '<div class="about-card" id="projList"></div>';
+
+    el("app").innerHTML = html;
+    initCalcs(el("app"));
+
+    function paintNotes() {
+      var list = el("notesList");
+      if (!notes.length) { list.innerHTML = '<div class="note-empty">مفيش ملاحظات بعد.</div>'; return; }
+      list.innerHTML = notes.map(function (n, i) {
+        return '<div class="note-row"><div class="note-txt">' + esc(n.t) + '</div>' +
+          '<div class="note-meta"><span>' + esc(n.d) + '</span><button class="note-del" data-i="' + i + '">حذف</button></div></div>';
+      }).join("");
+      Array.prototype.forEach.call(list.querySelectorAll(".note-del"), function (b) {
+        b.addEventListener("click", function () { notes.splice(+b.getAttribute("data-i"), 1); saveNotes(notes); paintNotes(); });
+      });
+    }
+    el("noteAdd").addEventListener("click", function () {
+      var t = el("noteInput").value.trim();
+      if (!t) return;
+      var d = new Date();
+      notes.unshift({ t: t, d: d.toLocaleDateString("ar-EG") + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) });
+      saveNotes(notes); el("noteInput").value = ""; paintNotes();
+    });
+    paintNotes();
+
+    function paintProj() {
+      var done = 0;
+      el("projList").innerHTML = PROJECTS.map(function (p, i) {
+        var on = !!proj[i]; if (on) done++;
+        return '<label class="proj-row' + (on ? " done" : "") + '"><input type="checkbox" data-i="' + i + '"' + (on ? " checked" : "") + '><span>' + esc(p) + "</span></label>";
+      }).join("");
+      el("projCount").textContent = done + " من " + PROJECTS.length;
+      Array.prototype.forEach.call(el("projList").querySelectorAll("input"), function (cb) {
+        cb.addEventListener("change", function () {
+          proj[cb.getAttribute("data-i")] = cb.checked; saveProjects(proj); paintProj();
+        });
+      });
+    }
+    paintProj();
+  };
+})();

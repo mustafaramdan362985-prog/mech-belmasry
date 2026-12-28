@@ -303,3 +303,26 @@ footer.foot{
   #topbar,#tabbar,.unit-actions,.nav-units{display:none}
   body{background:#fff;color:#000}
 }
+
+/* أدوات: حاسبات ودفتر ومشاريع */
+.calc-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px;margin:12px 0}
+.calc-card h3{margin:0 0 6px;font-size:15.5px}
+.calc-formula{direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12.5px;color:#9fe8cd;background:#0f1a16;border:1px solid rgba(37,224,160,.2);border-radius:10px;padding:7px 9px;margin-bottom:8px}
+.calc-in{width:88px;background:#0e0e14;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:7px 9px;font-size:14px;direction:ltr;text-align:left}
+.calc-out{margin-top:8px}
+.calc-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed rgba(255,255,255,.07);font-size:14px}
+.calc-row b{color:var(--acc);white-space:nowrap}
+.note-input{width:100%;min-height:90px;background:#0e0e14;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:10px 12px;font-family:inherit;font-size:14.5px;line-height:1.8}
+.notes-list{margin-top:12px}
+.note-row{background:#0f0f16;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.note-txt{font-size:14px;color:#e6e6ee;white-space:pre-wrap}
+.note-meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.note-del{background:none;border:1px solid var(--line);border-radius:8px;color:#ff9aa4;padding:3px 9px;font-size:11.5px}
+.note-empty{color:var(--muted);font-size:13px}
+.proj-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:14px;color:#dcdce4}
+.proj-row:last-child{border-bottom:none}
+.proj-row input{margin-top:4px;accent-color:#25e0a0;width:17px;height:17px}
+.proj-row.done span{color:#8f8f9d;text-decoration:line-through}
+@media (max-width:420px){
+  #tabbar a{font-size:11.5px;padding:6px 2px}
+}
