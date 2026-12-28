@@ -291,5 +291,35 @@
     }
   };
 
+  /* ---------- 6) Quantity take-off ---------- */
+  SIMS.takeoff = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>مسار أفقي (م)</label><input type="range" class="sim-range" data-k="h" min="0" max="200" step="1" value="40"><b class="sim-val" data-out="h">40</b></div>' +
+        '<div class="sim-row"><label>صعود (م)</label><input type="range" class="sim-range" data-k="u" min="0" max="30" step="1" value="3"><b class="sim-val" data-out="u">3</b></div>' +
+        '<div class="sim-row"><label>نزول (م)</label><input type="range" class="sim-range" data-k="d" min="0" max="30" step="1" value="2"><b class="sim-val" data-out="d">2</b></div>' +
+        '<div class="sim-row"><label>هوالك %</label><input type="range" class="sim-range" data-k="w" min="0" max="20" step="1" value="5"><b class="sim-val" data-out="w">5</b></div>' +
+        '<div class="sim-out">' +
+        '<div class="sim-big"><span>الكمية الأساسية</span><strong data-out="base">45</strong><small>متر</small></div>' +
+        '<div class="sim-big"><span>بعد الهوالك</span><strong data-out="tot">47.3</strong><small>متر</small></div>' +
+        '</div>' +
+        '<div class="sim-formula">الكمية = أفقي + صعود + نزول &nbsp;·&nbsp; أمر الشراء = الكمية × (1 + الهوالك)</div>' +
+        '<div class="sim-note">المسافة الرأسية جزء من الكمية. والهوالك بتتحسب بعد الكمية الأساسية كنسبة مكتوبة — مش بديل عن حساب المسار الصح.</div>';
+    },
+    init: function (root) {
+      var ks = ['h', 'u', 'd', 'w'];
+      function upd() {
+        var v = {};
+        ks.forEach(function (k) { var e = root.querySelector('[data-k="' + k + '"]'); v[k] = +e.value; root.querySelector('[data-out="' + k + '"]').textContent = e.value; });
+        var base = v.h + v.u + v.d;
+        var tot = base * (1 + v.w / 100);
+        root.querySelector('[data-out="base"]').textContent = base.toFixed(0);
+        root.querySelector('[data-out="tot"]').textContent = tot.toFixed(1);
+      }
+      ks.forEach(function (k) { root.querySelector('[data-k="' + k + '"]').addEventListener("input", upd); });
+      upd();
+    }
+  };
+
   window.SIMS = SIMS;
 })();
