@@ -1,0 +1,58 @@
+/* تنسيقات المحاكاة التفاعلية */
+.sim-card{
+  border:1px solid rgba(37,224,160,.3);
+  background:linear-gradient(180deg,rgba(37,224,160,.08),rgba(37,224,160,.02));
+  border-radius:18px;padding:14px 15px;margin:18px 0;
+}
+.sim-title{font-size:14.5px;color:var(--acc);font-weight:700;margin-bottom:10px}
+.sim-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13.5px;color:#dcdce4}
+.sim-row label{flex:0 0 120px}
+.sim-range{flex:1;-webkit-appearance:none;height:6px;border-radius:99px;background:#262634;outline:none}
+.sim-range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid #04241a;cursor:pointer}
+.sim-val{flex:0 0 34px;text-align:left;color:#fff;font-weight:700;direction:ltr}
+.sim-out{display:flex;gap:10px;margin:12px 0}
+.sim-big{flex:1;background:#0f1a16;border:1px solid rgba(37,224,160,.25);border-radius:14px;padding:10px;text-align:center}
+.sim-big span{display:block;font-size:11.5px;color:var(--muted)}
+.sim-big strong{display:block;font-size:22px;color:var(--acc);direction:ltr}
+.sim-big small{font-size:11px;color:var(--muted)}
+.sim-bar{height:9px;border-radius:99px;background:#22222e;overflow:hidden;margin:10px 0}
+.sim-bar>i{display:block;height:100%;background:linear-gradient(90deg,#0f9d75,var(--acc));border-radius:99px;transition:width .3s}
+.sim-formula{direction:ltr;text-align:center;font-family:Consolas,monospace;font-size:13.5px;color:#b9ffe6;margin:8px 0}
+.sim-note{font-size:13px;color:#b9b9c6;line-height:1.85;margin-top:8px}
+.sim-btn{
+  background:linear-gradient(150deg,var(--acc),#0f9d75);color:#04241a;border:none;
+  border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;margin:4px 4px 4px 0;
+}
+.sim-btn.ghost{background:var(--card);color:#dcdce4;border:1px solid var(--line)}
+.sim-state{font-size:13.5px;color:#fff;background:#0f1a16;border:1px solid rgba(37,224,160,.25);border-radius:12px;padding:9px 12px;margin:10px 0}
+.sim-actions,.sim-toggles{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sim-circuit{background:#0b1410;border-radius:14px;padding:8px;margin:6px 0}
+.sim-svg{width:100%;height:auto}
+.sim-svg .wire{stroke:#3a5a4c;stroke-width:3;fill:none;transition:stroke .2s}
+.sim-svg .batt{fill:#20323c;stroke:#5a8fa8;stroke-width:2}
+.sim-svg .node{fill:#7ad3b0}
+.sim-svg .lamp{fill:#1b2a26;stroke:#5a7a70;stroke-width:2;transition:fill .2s,stroke .2s}
+.sim-svg .lamp.on{fill:#ffe08a;stroke:#ffd24a;filter:drop-shadow(0 0 10px #ffd24a)}
+.sim-svg .lbl{fill:#8fa3a0;font-size:10px;font-family:inherit}
+.sim-chips{display:flex;gap:8px;margin:6px 0 10px}
+.sim-chip{
+  flex:1;text-align:center;padding:9px 6px;border-radius:12px;font-size:13px;
+  background:#1a1a24;border:1px solid var(--line);color:var(--muted);transition:.2s;
+}
+.sim-chip.on{background:var(--acc-dim);border-color:var(--acc);color:var(--acc);font-weight:700}
+.sim-meter{display:flex;align-items:center;gap:10px;font-size:13px;color:#dcdce4;margin-top:8px}
+.sim-meter .sim-bar{flex:1;margin:0}
+.sim-meter b{direction:ltr;color:#fff;min-width:44px;text-align:left}
+.ladder{background:#0b1410;border-radius:14px;padding:12px;margin:8px 0;overflow-x:auto}
+.ladder .rung{display:flex;align-items:center;gap:6px;direction:ltr;min-width:340px}
+.ladder .cond{
+  border:1px solid #2f4a40;border-radius:8px;padding:6px 8px;font-size:12px;
+  color:#9fb8ae;background:#12201a;white-space:nowrap;transition:.15s;
+}
+.ladder .cond.par{position:relative}
+.ladder .cond.on{border-color:var(--acc);color:#d8fff0;background:rgba(37,224,160,.15)}
+.ladder .coil{
+  border:1px solid #2f4a40;border-radius:20px;padding:6px 12px;font-size:12px;
+  color:#9fb8ae;background:#12201a;transition:.15s;
+}
+.ladder .coil.on{border-color:var(--acc);background:var(--acc);color:#04241a;font-weight:700}
