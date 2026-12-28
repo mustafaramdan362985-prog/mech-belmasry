@@ -72,3 +72,7 @@
 .sim-svg .cyl-body{fill:#16211d;stroke:#3f6355;stroke-width:2}
 .sim-svg .cyl-piston{fill:#2ee6a8;stroke:#0f9d75;stroke-width:1.5}
 .sim-svg .rod{stroke:#8fb8a8;stroke-width:4}
+
+/* relief valve indicator */
+.sim-svg .relief{fill:#2a2222;stroke:#8a5a5a;stroke-width:2;transition:.2s}
+.sim-svg .relief.on{fill:#ff5f6d;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,95,109,.8))}
