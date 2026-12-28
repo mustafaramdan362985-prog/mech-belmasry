@@ -2531,15 +2531,17 @@ window.MODULES.m1 = {
     },
     {
       id: "vd", title: "هبوط الجهد",
-      formula: "ΔU = √3 × I × L × (R × cos φ)   [3 فاز]",
+      formula: "ΔU = √3 × I × L × (R × cos φ + X × sin φ)",
       inputs: [
         { k: "i", label: "التيار (أمبير)", val: 30 }, { k: "l", label: "الطول (متر)", val: 50 },
-        { k: "r", label: "مقاومة الكابل (أوم/كم)", val: 0.727 }, { k: "cos", label: "cos φ", val: 0.85 }
+        { k: "r", label: "R (أوم/كم)", val: 0.727 }, { k: "x", label: "X (أوم/كم)", val: 0.08 },
+        { k: "cos", label: "cos φ", val: 0.85 }
       ],
       run: function (v) {
-        var Lkm = v.l / 1000;
-        var dU = 1.732 * v.i * Lkm * (v.r * v.cos);
-        return [["هبوط الجهد", fmt(dU, 1) + " فولت"], ["النسبة من 400 فولت", fmt(dU / 400 * 100, 1) + " %"]];
+        var Lkm = v.l / 1000, sin = Math.sqrt(Math.max(0, 1 - v.cos * v.cos));
+        var dU = 1.732 * v.i * Lkm * (v.r * v.cos + v.x * sin);
+        return [["هبوط الجهد", fmt(dU, 1) + " فولت"], ["النسبة من 400 فولت", fmt(dU / 400 * 100, 1) + " %"],
+          ["ملاحظة", "بإهمال السعة، ومعامل القدرة معطى"]];
       }
     },
     {
