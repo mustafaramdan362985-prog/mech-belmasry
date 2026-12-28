@@ -76,3 +76,14 @@
 /* relief valve indicator */
 .sim-svg .relief{fill:#2a2222;stroke:#8a5a5a;stroke-width:2;transition:.2s}
 .sim-svg .relief.on{fill:#ff5f6d;stroke:#ffb020;filter:drop-shadow(0 0 8px rgba(255,95,109,.8))}
+
+/* mobile readouts: keep number and unit on one line */
+.sim-big{padding:9px 6px;min-width:0}
+.sim-big strong{font-size:20px;white-space:nowrap;line-height:1.25}
+.sim-big small{display:block;margin-top:2px;white-space:nowrap}
+.sim-out{gap:8px}
+@media (max-width:420px){
+  .sim-big strong{font-size:18px}
+  .sim-big span{font-size:11px}
+  .sim-big small{font-size:10.5px}
+}
