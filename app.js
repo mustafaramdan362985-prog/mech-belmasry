@@ -53,6 +53,18 @@
       .replace(/`([^`]+)`/g, "<code>$1</code>");
   }
   function el(id) { return document.getElementById(id); }
+  var simSeq = 0, simQueue = [];
+  function mount(html) {
+    el("app").innerHTML = html;
+    var q = simQueue; simQueue = [];
+    q.forEach(function (x) {
+      var host = document.getElementById(x.id);
+      if (!host || !window.SIMS || !window.SIMS[x.b.kind]) return;
+      var body = host.querySelector(".sim-body");
+      body.innerHTML = window.SIMS[x.b.kind].html(x.b);
+      try { window.SIMS[x.b.kind].init(body, x.b); } catch (e) {}
+    });
+  }
   function getMod(id) { return C.modules.filter(function (m) { return m.id === id; })[0]; }
   function getUnit(modId, unitId) {
     var m = getMod(modId);
@@ -87,6 +99,10 @@
           return '<div class="formula">' + esc(b.tex) + (b.note ? '<div class="note">' + inline(b.note) + "</div>" : "") + "</div>";
         case "callout":
           return '<div class="callout ' + (b.kind || "tip") + '"><b>' + esc(b.title) + "</b>" + inline(b.text) + "</div>";
+        case "sim":
+          var sid = "sim" + (++simSeq);
+          simQueue.push({ id: sid, b: b });
+          return '<div class="sim-card" id="' + sid + '"><div class="sim-title">🎛️ ' + esc(b.title || "محاكاة تفاعلية") + '</div><div class="sim-body"></div></div>';
         case "table":
           return '<div class="table-wrap"><table><thead><tr>' +
             b.head.map(function (h) { return "<th>" + inline(h) + "</th>"; }).join("") +
@@ -168,7 +184,7 @@
       '<p>اتعلم بالترتيب من أول موديول. الوحدة بتتحفظ لما تدوس «خلصت الوحدة»، والتطبيق بيفتكر تقدمك على نفس التليفون.</p></div>' +
       '<footer class="foot">ميكاترونكس بالمصري — محتوى تعليمي مبني على مراجع هندسية مذكورة في آخر كل وحدة.<br>التطبيق شغال بدون إنترنت بعد أول فتح، وبدون أي تتبع.</footer>';
 
-    el("app").innerHTML = html;
+    mount(html);
   }
 
   function viewModule(modId) {
@@ -200,7 +216,7 @@
     html += "</div>";
 
     html += '<footer class="foot">الموديول ده جزء من منهج «ميكاترونكس بالمصري».</footer>';
-    el("app").innerHTML = html;
+    mount(html);
   }
 
   function viewUnit(modId, unitId) {
@@ -234,7 +250,7 @@
       (next ? '<a href="#/u/' + m.id + "/" + next.id + '"><span>الوحدة اللي بعدها</span>' + esc(next.title) + "</a>" : "") +
       "</div>";
 
-    el("app").innerHTML = html;
+    mount(html);
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 
     var btn = el("doneBtn");
@@ -265,7 +281,7 @@
 
     html += '<div class="about-card"><h3>ابدأ من هنا</h3><p>لو لسه ما بدأتش، ابدأ الموديول الأول: التحكم الكلاسيكي.</p>' +
       '<p><a class="btn primary" style="display:block;text-align:center;margin-top:10px" href="#/m/m1">افتح الموديول الأول</a></p></div>';
-    el("app").innerHTML = html;
+    mount(html);
   }
 
   function viewAbout() {
@@ -281,7 +297,7 @@
       '<div class="about-card"><h3>ملاحظة مهنية</h3><p>المحتوى تعليمي. أي شغل على لوحات حقيقية لازم يكون تحت إشراف مهندس مسؤول وبعد فصل الكهرباء والتأكد منها بنفسك. ' +
       "الأرقام اللي بتتظبط على الجهاز (زي ضبط الأوفرلود) بتتأكد من الاسمبلت وكتالوج الشركة المصنعة.</p></div>" +
       '<footer class="foot">ميكاترونكس بالمصري — مجاني بالكامل، وبدون أي تتبع.</footer>';
-    el("app").innerHTML = html;
+    mount(html);
   }
 
   function viewSearch(q) {
@@ -313,7 +329,7 @@
       html += '<a class="hit" href="#/u/' + x.mod.id + "/" + x.unit.id + '"><h4>' + esc(x.unit.title) + "</h4><small>" + esc(x.mod.title) + "</small></a>";
     });
 
-    el("app").innerHTML = html;
+    mount(html);
     var input = el("q");
     if (input) {
       input.addEventListener("input", function () {
