@@ -47,8 +47,10 @@
       .replace(/"/g, "&quot;");
   }
   function inline(s) {
-    // bold + inline code, after escaping
+    // bold + inline code + source badges, after escaping
+    var MAP = { "معيار": "std", "اشتقاق": "deriv", "ممارسة": "prac" };
     return esc(s)
+      .replace(/\{\{(معيار|اشتقاق|ممارسة)\}\}/g, function (m, k) { return '<span class="tag tag-' + MAP[k] + '">' + k + "</span>"; })
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/`([^`]+)`/g, "<code>$1</code>");
   }
@@ -99,6 +101,10 @@
           return '<div class="formula">' + esc(b.tex) + (b.note ? '<div class="note">' + inline(b.note) + "</div>" : "") + "</div>";
         case "callout":
           return '<div class="callout ' + (b.kind || "tip") + '"><b>' + esc(b.title) + "</b>" + inline(b.text) + "</div>";
+        case "legend":
+          return '<div class="legend"><div><span class="tag tag-std">معيار</span> نص من كود أو معيار، ومصدره مذكور.</div>' +
+            '<div><span class="tag tag-deriv">اشتقاق</span> رقم محسوب من تعريف أو معادلة، والحساب مكتوب.</div>' +
+            '<div><span class="tag tag-prac">ممارسة</span> قاعدة شغل شائعة — تتأكد من كود المشروع قبل التنفيذ.</div></div>';
         case "sim":
           var sid = "sim" + (++simSeq);
           simQueue.push({ id: sid, b: b });

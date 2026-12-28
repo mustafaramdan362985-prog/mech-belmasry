@@ -326,3 +326,11 @@ footer.foot{
 @media (max-width:420px){
   #tabbar a{font-size:11.5px;padding:6px 2px}
 }
+
+/* شارات المصدر */
+.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:999px;margin-inline-end:5px;font-weight:700;vertical-align:middle;white-space:nowrap}
+.tag-std{background:rgba(37,224,160,.16);color:#7dffcd;border:1px solid rgba(37,224,160,.4)}
+.tag-deriv{background:rgba(120,170,255,.15);color:#a9c8ff;border:1px solid rgba(120,170,255,.4)}
+.tag-prac{background:rgba(255,176,32,.14);color:#ffcf7a;border:1px solid rgba(255,176,32,.4)}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:13px;color:#cfcfda;line-height:2}
+.legend div{margin:2px 0}
