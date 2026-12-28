@@ -179,8 +179,8 @@
 
     html += "</div>" +
       '<div class="section-title"><h2>إزاي تستخدم التطبيق</h2></div>' +
-      '<div class="about-card"><p>كل وحدة فيها: شرح مبسط بالعربي المصري، مثال من شغل مصنع حقيقي، تمرين بإجابته، والمراجع اللي الكلام مبني عليها. ' +
-      "المصطلح الإنجليزي مكتوب في سطر لوحده وتحتيه معناه بالعربي.</p>" +
+      '<div class="about-card"><p>كل وحدة فيها: شرح مبسط بالعربي المصري، محاكاة تفاعلية، مثال من شغل مصنع حقيقي، تمرين بإجابته، والمراجع اللي الكلام مبني عليها. ' +
+      "المصطلحات المهمة ليها بطاقة خاصة: المصطلح الإنجليزي في سطر، وتحته معناه بالعربي وشرحه.</p>" +
       '<p>اتعلم بالترتيب من أول موديول. الوحدة بتتحفظ لما تدوس «خلصت الوحدة»، والتطبيق بيفتكر تقدمك على نفس التليفون.</p></div>' +
       '<footer class="foot">ميكاترونكس بالمصري — محتوى تعليمي مبني على مراجع هندسية مذكورة في آخر كل وحدة.<br>التطبيق شغال بدون إنترنت بعد أول فتح، وبدون أي تتبع.</footer>';
 
@@ -350,6 +350,7 @@
     if (parts[0] === "m" && parts[1]) { viewModule(parts[1]); tab = "home"; }
     else if (parts[0] === "u" && parts[1] && parts[2]) { viewUnit(parts[1], parts[2]); tab = "home"; }
     else if (parts[0] === "progress") { viewProgress(); tab = "progress"; }
+    else if (parts[0] === "tools") { window.renderTools(); tab = "tools"; }
     else if (parts[0] === "about") { viewAbout(); tab = "about"; }
     else if (parts[0] === "search") { viewSearch(decodeURIComponent(parts[1] || "")); tab = "home"; }
     else { viewHome(); tab = "home"; }
