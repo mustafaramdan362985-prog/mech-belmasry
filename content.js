@@ -1325,7 +1325,7 @@ window.MODULES.m1 = {
           { t: "formula", tex: "u = (b × ρ × L × I) ÷ A", note: "b = 1 للثلاثي فاز و2 للأحادي فاز، ρ مقاومية النحاس (حوالي 0.0225 أوم·مم²/م عند 20 درجة)، L الطول بالمتر، I التيار بالأمبير، A المقطع بالمم²." },
           { t: "p", text: "{{اشتقاق}} مثال: حمل 32 أمبير على كابل 4 مم² نحاس طوله 40 متر (أحادي فاز): u = (2 × 0.0225 × 40 × 32) ÷ 4 = 14.4 فولت. النسبة من 230 فولت = 6.3% — أعلى من 5%، فالمقطع لازم يكبر (6 مم² يطلع حوالي 4.2%)." },
           { t: "callout", kind: "tip", title: "المقطع مش رفاهية", text: "الكابل الصغير بيحمّل التيار من ناحية الحرارة، لكن بيسقط جهد على الطول. النتيجة: موتور بيدور بجهد أقل ويسخن، ولمبات بتنور باهتة، وأجهزة إلكترونية بتعمل ريستارت. الاختيار الصح بيحقق شرطين: تحمّل التيار وهبوط الجهد." },
-          { t: "callout", kind: "warn", title: "المفاعلة", text: "المعادلة دي بتهمل مفاعلة الكابل (X). للكابلات الصغيرة والمسافات القصيرة الفرق قليل، لكن للكابلات الكبيرة والمسافات الطويلة لازم تدخل X في الحساب: u = √3 × I × L × (R·cosφ + X·sinφ)." }
+          { t: "callout", kind: "warn", title: "المفاعلة", text: "المعادلة دي بتهمل مفاعلة الكابل (X). للكابلات الصغيرة والمسافات القصيرة الفرق قليل، لكن للكابلات الكبيرة والمسافات الطويلة لازم تدخل X في الحساب: u = √3 × I × L × (R·cosφ + X·sinφ). الحاسبة في تاب «أدوات» بتحسبها بالجدول (R وX بياخدوا قيمهم من مقطع الكابل) وبخطوات الحل بالأرقام." }
         ],
         factory: {
           title: "مثال — موتور بيسخن في آخر الخط",
@@ -3205,6 +3205,33 @@ window.MODULES.m1 = {
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function fmt(n, d) { if (!isFinite(n)) return "—"; return n.toFixed(d == null ? 2 : d); }
 
+  /* جدول مقاطع الكابل — IEC 60228 صنف 2 (نحاس)، أقصى مقاومة عند 20°م،
+     والمصحّحة لدرجة تشغيل 70°م بمعامل الحرارة α = 0.00393 /K */
+  var CABLE_TABLE = [
+    { mm2: 1.5, r20: 12.1000, r70: 14.4776 },
+    { mm2: 2.5, r20: 7.4100, r70: 8.8661 },
+    { mm2: 4, r20: 4.6100, r70: 5.5159 },
+    { mm2: 6, r20: 3.0800, r70: 3.6852 },
+    { mm2: 10, r20: 1.8300, r70: 2.1896 },
+    { mm2: 16, r20: 1.1500, r70: 1.3760 },
+    { mm2: 25, r20: 0.7270, r70: 0.8699 },
+    { mm2: 35, r20: 0.5240, r70: 0.6270 },
+    { mm2: 50, r20: 0.3870, r70: 0.4630 },
+    { mm2: 70, r20: 0.2680, r70: 0.3207 },
+    { mm2: 95, r20: 0.1930, r70: 0.2309 },
+    { mm2: 120, r20: 0.1530, r70: 0.1831 },
+    { mm2: 150, r20: 0.1240, r70: 0.1484 },
+    { mm2: 185, r20: 0.0991, r70: 0.1186 },
+    { mm2: 240, r20: 0.0754, r70: 0.0902 },
+    { mm2: 300, r20: 0.0601, r70: 0.0719 }
+  ];
+  var X_TYPICAL = 0.08; /* أوم/كم — كابل متعدد الأوعية، القيمة الموصى بها لما الشركة المصنعة مش بتحدد */
+  var ALPHA_CU = 0.00393;
+  function cableRow(mm2) {
+    for (var ci = 0; ci < CABLE_TABLE.length; ci++) { if (CABLE_TABLE[ci].mm2 === +mm2) return CABLE_TABLE[ci]; }
+    return CABLE_TABLE[6];
+  }
+
   var CALCS = [
     {
       id: "ohm", title: "قانون أوم والقدرة",
@@ -3235,17 +3262,46 @@ window.MODULES.m1 = {
     },
     {
       id: "vd", title: "هبوط الجهد",
-      formula: "ΔU = √3 × I × L × (R × cos φ + X × sin φ)",
+      formula: "ΔU = √3 × I × (R × cos φ + X × sin φ) × L ÷ 1000",
+      note: "R من جدول مقاطع الكابل (نحاس صنف 2 — IEC 60228، مصحّح لدرجة تشغيل 70°م)، وX = 0.08 أوم/كم للكابل متعدد الأوعية زي ما دليل التركيبات الكهربائية بيوصي لما الشركة المصنعة مش بتحدد. R وX بياخدوا قيمهم من المقطع تلقائيًا.",
       inputs: [
-        { k: "i", label: "التيار (أمبير)", val: 30 }, { k: "l", label: "الطول (متر)", val: 50 },
-        { k: "r", label: "R (أوم/كم)", val: 0.727 }, { k: "x", label: "X (أوم/كم)", val: 0.08 },
+        { k: "i", label: "التيار (أمبير)", val: 30 },
+        { k: "l", label: "الطول (متر)", val: 50 },
+        { k: "size", label: "مقطع الكابل (مم²)", type: "select", val: 25, options: CABLE_TABLE.map(function (c) { return { v: c.mm2, label: c.mm2 + " مم²" }; }) },
         { k: "cos", label: "cos φ", val: 0.85 }
       ],
       run: function (v) {
-        var Lkm = v.l / 1000, sin = Math.sqrt(Math.max(0, 1 - v.cos * v.cos));
-        var dU = 1.732 * v.i * Lkm * (v.r * v.cos + v.x * sin);
-        return [["هبوط الجهد", fmt(dU, 1) + " فولت"], ["النسبة من 400 فولت", fmt(dU / 400 * 100, 1) + " %"],
-          ["ملاحظة", "بإهمال السعة، ومعامل القدرة معطى"]];
+        var row = cableRow(v.size);
+        var sin = Math.sqrt(Math.max(0, 1 - v.cos * v.cos));
+        var perKm = row.r70 * v.cos + X_TYPICAL * sin;
+        var Lkm = v.l / 1000;
+        var dU = 1.732 * v.i * Lkm * perKm;
+        var pct = dU / 400 * 100;
+        var verdict = pct <= 3 ? "داخل حد 3% — يصلح للإنارة وغيرها" :
+          (pct <= 5 ? "داخل حد 5%، بس أعلى من 3% — مش مناسب لدايرة إنارة" : "أعلى من 5% — كبّر المقطع أو قصّر المسافة");
+        return [["R عند 70°م", fmt(row.r70, 4) + " أوم/كم"],
+          ["X", fmt(X_TYPICAL, 2) + " أوم/كم"],
+          ["R·cos φ + X·sin φ", fmt(perKm, 4) + " أوم/كم"],
+          ["هبوط الجهد ΔU", fmt(dU, 2) + " فولت"],
+          ["النسبة من 400 فولت", fmt(pct, 2) + " %"],
+          ["الحكم", verdict]];
+      },
+      steps: function (v) {
+        var row = cableRow(v.size);
+        var sin = Math.sqrt(Math.max(0, 1 - v.cos * v.cos));
+        var rT = row.r70 * v.cos, xT = X_TYPICAL * sin, perKm = rT + xT;
+        var Lkm = v.l / 1000;
+        var dU = 1.732 * v.i * Lkm * perKm;
+        return [
+          "المقطع " + row.mm2 + " مم² نحاس: R عند 20°م من الجدول = " + fmt(row.r20, 4) + " أوم/كم",
+          "نصحّح لدرجة التشغيل 70°م: R = " + fmt(row.r20, 4) + " × (1 + " + ALPHA_CU + " × 50) = " + fmt(row.r70, 4) + " أوم/كم",
+          "sin φ = √(1 − cos²φ) = √(1 − " + fmt(v.cos * v.cos, 4) + ") = " + fmt(sin, 4),
+          "حد المقاومة: R·cos φ = " + fmt(row.r70, 4) + " × " + fmt(v.cos, 2) + " = " + fmt(rT, 4),
+          "حد المفاعلة: X·sin φ = " + fmt(X_TYPICAL, 2) + " × " + fmt(sin, 4) + " = " + fmt(xT, 4),
+          "المجموع لكل كيلومتر = " + fmt(perKm, 4) + " أوم/كم، والطول = " + fmt(v.l, 0) + " متر = " + fmt(Lkm, 4) + " كم",
+          "ΔU = 1.732 × " + fmt(v.i, 1) + " × " + fmt(Lkm, 4) + " × " + fmt(perKm, 4) + " = " + fmt(dU, 2) + " فولت",
+          "النسبة = " + fmt(dU, 2) + " ÷ 400 × 100 = " + fmt(dU / 400 * 100, 2) + " %"
+        ];
       }
     },
     {
@@ -3274,7 +3330,14 @@ window.MODULES.m1 = {
     return '<div class="calc-card" data-calc="' + c.id + '">' +
       "<h3>" + esc(c.title) + "</h3>" +
       '<div class="calc-formula">' + esc(c.formula) + "</div>" +
+      (c.note ? '<p class="calc-note">' + esc(c.note) + "</p>" : "") +
       c.inputs.map(function (i) {
+        if (i.type === "select") {
+          return '<div class="sim-row"><label>' + esc(i.label) + '</label><select class="calc-in" data-k="' + i.k + '">' +
+            i.options.map(function (o) {
+              return '<option value="' + o.v + '"' + (+o.v === +i.val ? " selected" : "") + ">" + esc(o.label) + "</option>";
+            }).join("") + "</select></div>";
+        }
         return '<div class="sim-row"><label>' + esc(i.label) + '</label><input type="number" step="any" class="calc-in" data-k="' + i.k + '" value="' + i.val + '"></div>';
       }).join("") +
       '<div class="calc-out"></div></div>';
@@ -3289,9 +3352,14 @@ window.MODULES.m1 = {
         var v = {};
         c.inputs.forEach(function (i) { v[i.k] = num(box.querySelector('[data-k="' + i.k + '"]').value, i.val); });
         try {
-          out.innerHTML = c.run(v).map(function (r) {
+          var html = c.run(v).map(function (r) {
             return '<div class="calc-row"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>";
           }).join("");
+          if (c.steps) {
+            html += '<details class="calc-deriv"><summary><span class="tag tag-deriv">اشتقاق</span> خطوات الحل بالأرقام</summary><ol>' +
+              c.steps(v).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></details>";
+          }
+          out.innerHTML = html;
         } catch (e) { out.innerHTML = '<div class="calc-row"><span>تحقق من الأرقام</span></div>'; }
       }
       Array.prototype.forEach.call(box.querySelectorAll(".calc-in"), function (inp) { inp.addEventListener("input", upd); });
