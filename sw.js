@@ -1,5 +1,5 @@
 /* ميكاترونكس بالمصري — offline cache */
-var CACHE = "mp-v2";
+var CACHE = "mp-v3";
 var FILES = ["./", "index.html", "styles.css", "sims.css", "app.js", "sims.js", "content.js"];
 
 self.addEventListener("install", function (e) {

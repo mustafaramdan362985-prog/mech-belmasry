@@ -105,6 +105,9 @@
           return '<div class="legend"><div><span class="tag tag-std">معيار</span> نص من كود أو معيار، ومصدره مذكور.</div>' +
             '<div><span class="tag tag-deriv">اشتقاق</span> رقم محسوب من تعريف أو معادلة، والحساب مكتوب.</div>' +
             '<div><span class="tag tag-prac">ممارسة</span> قاعدة شغل شائعة — تتأكد من كود المشروع قبل التنفيذ.</div></div>';
+        case "svg":
+          return '<figure class="svgwrap">' + (b.svg || "") +
+            (b.caption ? '<figcaption>' + inline(b.caption) + "</figcaption>" : "") + "</figure>";
         case "sim":
           var sid = "sim" + (++simSeq);
           simQueue.push({ id: sid, b: b });
