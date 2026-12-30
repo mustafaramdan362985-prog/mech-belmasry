@@ -168,14 +168,14 @@ window.CURRICULUM = {
       ]
     },
     {
-      id: "m10", n: 11, title: "الإلكترونيات", icon: "🔬", status: "soon",
-      desc: "المكونات، الدايود والمقوم، الترانزستور كمفتاح، ومكبر العمليات.",
+      id: "m10", n: 11, title: "الإلكترونيات", icon: "🔬", status: "live",
+      desc: "المكونات، الدايود والمقوم، الترانزستور كمفتاح، مكبر العمليات، وتوصيل المداخل والمخارج.",
       units: [
-        { id: "u1", title: "المكونات الأساسية: مقاومة ومكثف وملف" },
-        { id: "u2", title: "الدايود والمقوم" },
-        { id: "u3", title: "الترانزستور كمفتاح" },
-        { id: "u4", title: "مكبر العمليات (Op-Amp)" },
-        { id: "u5", title: "من الإلكترونيات للتحكم: مداخل ومخارج" }
+        { id: "u1", title: "المكونات الأساسية: مقاومة ومكثف وملف", min: 14 },
+        { id: "u2", title: "الدايود والمقوم: من تيار متردد لتيار مستمر", min: 15 },
+        { id: "u3", title: "الترانزستور كمفتاح: من إشارة صغيرة لحمل كبير", min: 15 },
+        { id: "u4", title: "مكبر العمليات (Op-Amp): التكبير بالمعادلة", min: 14 },
+        { id: "u5", title: "من الإلكترونيات للتحكم: مداخل ومخارج", min: 15 }
       ]
     },
     {
@@ -3432,6 +3432,253 @@ window.MODULES.m1 = {
     ]
   };
 })();
+/* الموديول 10 — الإلكترونيات */
+(function () {
+  window.MODULES = window.MODULES || {};
+  window.MODULES.m10 = {
+    intro: "الميكاترونكس مش ميكانيكا وكهرباء وبس: فيه طبقة إلكترونيات بين الحساس والكنترولر. الموديول ده بيبني الطبقة دي من تحت: مكونات بسيطة، دايود ومقوم، ترانزستور كمفتاح، مكبر عمليات، وإزاي الإشارة بتدخل على الـPLC من غير ما تحرق مدخل.",
+    units: [
+      {
+        id: "u1",
+        title: "المكونات الأساسية: مقاومة ومكثف وملف",
+        min: 14,
+        goals: [
+          "تقرا كود ألوان المقاومة وتطلع قيمتها والتفاوت.",
+          "تحسب زمن شحن المكثف وتفهم τ.",
+          "تعرف وظيفة الملف ومتى يعمل كفلتر أو كمصدر إزعاج.",
+          "تعرف إمتى تستخدم مقاومة كمحدد تيار وإمتى كمجزئ جهد."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "h", text: "المقاومة: الرقم اللي على العلبة" },
+          { t: "p", text: "{{معيار}} المقاومة بتتحط عليها قيمتها بكود ألوان حسب IEC 60062: رقمين، مضاعف، وتفاوت. اللون الأول والثاني أرقام، الثالث عدد الأصفار، والرابع التفاوت (ذهبي 5%، فضي 10%، بني 1%، أحمر 2%)." },
+          { t: "sim", kind: "resColor", title: "فكّ كود الألوان بنفسك" },
+          { t: "table", head: ["اللون", "الرقم", "اللون", "الرقم"], rows: [
+            ["أسود", "0", "أخضر", "5"],
+            ["بني", "1", "أزرق", "6"],
+            ["أحمر", "2", "بنفسجي", "7"],
+            ["برتقالي", "3", "رمادي", "8"],
+            ["أصفر", "4", "أبيض", "9"]
+          ] },
+          { t: "h", text: "المكثف: بيخزن ويطلق" },
+          { t: "formula", tex: "τ = R × C", note: "τ بالثواني لو R بالأوم وC بالفاراد. بعد τ واحدة المكثف بيوصل لحوالي 63% من جهد التغذية، وبعد 5τ بيعتبر اتشحن." },
+          { t: "sim", kind: "rcCharge", title: "اشحن مكثف وشوف τ" },
+          { t: "p", text: "{{اشتقاق}} مثال: R = 10 كيلو أوم وC = 100 ميكروفاراد. τ = 10,000 × 0.0001 = 1 ثانية. بعد ثانية واحدة الجهد حوالي 63%، وبعد 5 ثواني بيبقى عمليًا 99%." },
+          { t: "h", text: "الملف: عدو التغير المفاجئ في التيار" },
+          { t: "list", items: [
+            "الملف بيقاوم تغير التيار، وعشان كده بيمنع التغيرات السريعة وبيستخدم كفلتر.",
+            "لحظة فصل التيار عن ملف (ريلاي أو كونتاكتور)، بيتولد جهد عالي عكسي — وده اللي بيحرق الترانزستور اللي بيشغّله.",
+            "الحل المعتاد: دايود حر (freewheeling) على التوازي مع ملف الريلاي بعكس الاتجاه.",
+            "في دوائر التغذية، الملفات والمكثفات بتشتغل مع بعض كفلاتر تقلل الضوضاء."
+          ] },
+          { t: "callout", kind: "warn", title: "مقاومة مش على مزاجك", text: "المقاومة اللي بتحطها في مسار تيار لازم تتحمل القدرة: P = I² × R. مقاومة ربع وات في مسار 2 أمبير بتحرق. اختار القدرة المناسبة وبسّط الحساب قبل اللحام." }
+        ],
+        factory: {
+          title: "مثال — مقاومة محروقة في لوحة تحكم",
+          body: [
+            "لوحة تحكم، مقاومة 10 كيلو أوم في دايرة إدخال بتحترق كل شهر.",
+            "القياس: الجهد على المقاومة أعلى من المتوقع، والقدرة المبددة أكبر من قدرتها (ربع وات).",
+            "السبب: المقاومة كانت محددة لدايرة 24 فولت، والدايرة اشتغلت على 110 فولت بعد تعديل.",
+            "الحل: مقاومة بقدرة أعلى وقيمة مناسبة للجهد الجديد. الدرس: أي تعديل جهد لازم معاه مراجعة قدرة كل مقاومة في المسار."
+          ]
+        },
+        exercise: {
+          q: "مقاومة ألوانها: بني، أسود، أحمر، ذهبي. قيمتها كام؟",
+          options: ["10 أوم ±5%", "1 كيلو أوم ±5%", "100 أوم ±10%"],
+          answerIndex: 1,
+          answer: "الصح التاني. بني = 1، أسود = 0، أحمر = مضاعف ×100، والذهبي = تفاوت 5%. يبقى 10 × 100 = 1000 أوم = 1 كيلو أوم ±5%."
+        },
+        refs: [
+          { title: "IEC 60062:2016+AMD1:2019 — كود ترقيم المقاومات والمكثفات", url: "https://webstore.iec.ch/en/publication/65655", src: "IEC Webstore" }
+        ]
+      },
+      {
+        id: "u2",
+        title: "الدايود والمقوم: من تيار متردد لتيار مستمر",
+        min: 15,
+        goals: [
+          "تعرف اتجاه الدايود ووظيفته في الدايرة.",
+          "تحسب جهد الخرج المستمر من محول وقنطرة توحيد.",
+          "تفهم التمويج (ripple) ودور المكثف في تقليله.",
+          "تعرف ليه الدايود الحر ضروري مع الريلايات."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "p", text: "الدايود بيسمح للتيار يعدي في اتجاه واحد بس. في الميكاترونكس أهم استخدامين: التوحيد (تحويل التيار المتردد لمستمر) والحماية (منع الجهد العكسي من ملف أو حمل حثي)." },
+          { t: "h", text: "التوحيد بالقنطرة" },
+          { t: "formula", tex: "Vdc ≈ √2 × Vrms − 2 × Vf", note: "مع مكثف تنعيم: القمة هي √2 في جهد الملف الثانوي، وناقص هبوط دايودين (Vf لكل دايود) لأن التيار بيعدي في دايودين في نفس اللحظة." },
+          { t: "p", text: "{{اشتقاق}} مثال: ملف ثانوي 24 فولت متردد. القمة = 24 × 1.414 = 33.9 فولت. ناقص هبوط دايودين (0.7 + 0.7) = 32.5 فولت مستمر على المكثف بدون حمل. مع الحمل بينزل شوية حسب التمويج." },
+          { t: "sim", kind: "rectifier", title: "احسب جهد الخرج والتمويج" },
+          { t: "formula", tex: "Vr ≈ I ÷ (2 × f × C)", note: "تمويج تقريبي في مقوم قنطرة (full-wave). f تردد الشبكة (50 هرتز)، فالمقام 100 لو الشبكة 50 هرتز. C بالفاراد، I بالأمبير." },
+          { t: "p", text: "{{اشتقاق}} مثال: حمل 1 أمبير، مكثف 4700 ميكروفاراد، شبكة 50 هرتز. Vr = 1 ÷ (2 × 50 × 0.0047) = 1 ÷ 0.47 = 2.13 فولت تمويج من قمة لقمة. يعني الجهد بيتراوح حوالي 32.5 نازل لـ30.4 فولت." },
+          { t: "h", text: "الدايود الحر: أهم دايود في اللوحة" },
+          { t: "p", text: "ملف الريلاي أو الكونتاكتور بيخزن طاقة مغناطيسية. لحظة فصل التغذية، الطاقة دي بتتفرغ كجهد عالي عكسي على الترانزستور أو المخرج اللي كان بيشغّله. دايود حر (freewheeling) موصول بعكس الاتجاه بيدي للتيار مسار آمن وبيحمي المخرج." },
+          { t: "callout", kind: "warn", title: "دايود مقلوب = قصر", text: "لو ركّبت الدايود الحر باتجاه غلط، أول ما الريلاي يشتغل هيبقى قصر مباشر على التغذية. اختبر الاتجاه قبل التوصيل: الكاثود (الخط) ناحية الموجب في دايرة الحماية." }
+        ],
+        factory: {
+          title: "مثال — مخرج PLC بيحرق كل شهر",
+          body: [
+            "مخرج رقمي في PLC بيشغّل ريلاي 24 فولت، والمخرج بيحرق كل شهر تقريبًا.",
+            "السبب: مفيش دايود حر على ملف الريلاي، فكل فصل بيولّد نبضة جهد عكسي على المخرج.",
+            "الحل: دايود حر على الملف (1N4007 مناسب لأحمال الريلاي الصغيرة)، وتأكيد إن الكاثود ناحية الموجب.",
+            "الدرس: الدايود اللي تمنه جنيهات بيحمي مخرج تمنه مئات — وأشهر سبب لحرق مخارج PLC."
+          ]
+        },
+        exercise: {
+          q: "محول ثانوي 12 فولت متردد وقنطرة توحيد بدون مكثف تنعيم. جهد الخرج المستمر المتوقع تقريبًا؟",
+          options: ["حوالي 12 فولت", "حوالي 10.8 فولت (0.9 × 12) بدون مكثف", "حوالي 17 فولت"],
+          answerIndex: 1,
+          answer: "الصح التاني. بدون مكثف، مقوم القنطرة بيدي قيمة متوسطة حوالي 0.9 من جهد المتردد الفعال (RMS). مع مكثف تنعيم الجهد بيقرب من القمة (√2 × 12 = 17 فولت) ناقص هبوط الدايودات. الفرق بين الحالتين هو أشهر سبب لحرق أجهزة 12 فولت لما تتغذى من محول بدون تنعيم كافي."
+        },
+        refs: [
+          { title: "Vishay 1N4001–1N4007 — داتاشيت دايود التوحيد (هبوط الجهد الأمامي والتيار)", url: "https://www.vishay.com/docs/88503/1n4001.pdf", src: "Vishay" }
+        ]
+      },
+      {
+        id: "u3",
+        title: "الترانزستور كمفتاح: من إشارة صغيرة لحمل كبير",
+        min: 15,
+        goals: [
+          "تفرق بين منطقة القطع ومنطقة التشبع، وتستخدم الترanzستور كمفتاح.",
+          "تحسب مقاومة القاعدة المطلوبة لحمل معين.",
+          "تعرف ليه الترanzستور بيسخن ومتى تحتاج مشتت حراري.",
+          "تعرف الفرق بين ترانزستور NPN وPNP في التوصيل."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "p", text: "الترانزستور كمفتاح: إشارة صغيرة على القاعدة بتتحكم في تيار كبير بين المجمع والمشع. في الميكاترونكس ده اللي بيخلي مخرج PLC بتيار صغير يشغّل ريلاي أو صمام أو لمبة." },
+          { t: "h", text: "الحساب: مقاومة القاعدة" },
+          { t: "steps", items: [
+            "حدد تيار الحمل Ic المطلوب (تيار الريلاي أو الصمام).",
+            "اقرا معامل التكبير hFE من الداتاشيت عند التيار ده.",
+            "احسب أقل تيار قاعدة: Ib(min) = Ic ÷ hFE.",
+            "اضربه في معامل أمان 2 لـ3 عشان تضمن التشبع: Ib = Ib(min) × 3.",
+            "احسب المقاومة: Rb = (Vdrive − Vbe) ÷ Ib، حيث Vbe حوالي 0.7 فولت للسيليكون.",
+            "اختار أقرب قيمة مقاومة أقل شوية (تيار قاعدة أكبر = تشبع أحسن)."
+          ] },
+          { t: "sim", kind: "transistorSwitch", title: "احسب مقاومة القاعدة لحمل" },
+          { t: "p", text: "{{ممارسة}} Vbe حوالي 0.7 فولت للسيليكون و0.3 للجرمانيوم، والقيمة النهائية من داتاشيت الترانزستور. لو الترانزستور بيشتغل قريب من أقصى تياره، محتاج مشتت حراري — والقدرة المبددة تقريبًا P = Vce × Ic في حالة التوصيل." },
+          { t: "table", head: ["المنطقة", "Vbe", "Vce", "معناها"], rows: [
+            ["قطع (cut-off)", "أقل من 0.6 فولت", "يساوي جهد التغذية", "الترانزستور مقفول، مفيش تيار حمل"],
+            ["تشبع (saturation)", "حوالي 0.7 فولت", "صغير جدًا (أقل من فولت)", "الترانزستور مفتوح بالكامل — الوضع المطلوب كمفتاح"],
+            ["تكبير (active)", "حوالي 0.7 فولت", "بين الاتنين", "يستخدم في التكبير التناظري، مش كمفتاح"]
+          ] },
+          { t: "callout", kind: "warn", title: "NPN و PNP مش بدائل", text: "NPN بيفتح لما القاعدة تبقى أعلى من المشع، وبيتحط في المسار السالب للحمل (الحمل ناحية الموجب). PNP بالعكس. خلط الاتنين في نفس التصميم بيدي سلوك غريب يصعب تشخيصه — ارسم الدايرة قبل اللحام." }
+        ],
+        factory: {
+          title: "مثال — مخرج PLC بيشغّل ريلاي 24 فولت",
+          body: [
+            "ريلاي 24 فولت ملفه بيسحب حوالي 40 مللي أمبير، والترانزستور hFE عند التيار ده حوالي 100.",
+            "أقل تيار قاعدة = 40 ÷ 100 = 0.4 مللي أمبير، وبمعامل أمان 3 = 1.2 مللي أمبير.",
+            "المقاومة = (24 − 0.7) ÷ 0.0012 = حوالي 19.4 كيلو أوم. أقرب قيمة أقل: 18 كيلو أوم.",
+            "النتيجة: الترانزستور بيشتغل في التشبع، وبيسخن قليل جدًا، والمخرج بيشتغل سنين.",
+            "لو المقاومة كانت أكبر من كده: الترانزستور هيشتغل في المنطقة النشطة، ويسخن، ويفصل بعد شهور."
+          ]
+        },
+        exercise: {
+          q: "حمل 100 مللي أمبير، hFE = 50، جهد التحكم 5 فولت، Vbe = 0.7. مقاومة القاعدة المناسبة تقريبًا؟",
+          options: ["حوالي 680 أوم", "حوالي 22 كيلو أوم", "حوالي 220 أوم"],
+          answerIndex: 0,
+          answer: "الصح الأول. Ib(min) = 100 ÷ 50 = 2 مللي أمبير، وبمعامل أمان 3 يبقى 6 مللي أمبير. المقاومة = (5 − 0.7) ÷ 0.006 = 4.3 ÷ 0.006 = 717 أوم، فأقرب قيمة قياسية أقل هي 680 أوم. لو حطيت 22 كيلو أوم، تيار القاعدة هيبقى حوالي 0.2 مللي أمبير بس — الترanزستور هيفضل في المنطقة النشطة، ويسخن، ويفصل بعد شهور."
+        },
+        refs: [
+          { title: "Vishay — داتاشيتات دايودات التوحيد (مرجع لقيم الهبوط الأمامي)", url: "https://www.vishay.com/docs/88503/1n4001.pdf", src: "Vishay" }
+        ]
+      },
+      {
+        id: "u4",
+        title: "مكبر العمليات (Op-Amp): التكبير بالمعادلة",
+        min: 14,
+        goals: [
+          "تعرف القاعدتين اللي بتبني عليهم كل حسابات الـop-amp المثالي.",
+          "تحسب التكبير في التوصيل العكسي وغير العكسي.",
+          "تفهم ليه التغذية المزدوجة مهمة في الإشارات الصغيرة.",
+          "تعرف إمتى تحتاج op-amp في تطبيق صناعي."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "p", text: "مكبر العمليات شريحة بتكبر الفرق بين مدخلين. في التطبيقات الصناعية بيستخدم لتكبير إشارة حساس صغيرة (زي خلية حمل أو ثيرموكابل) لحد ما تبقى في مدى 0–10 فولت أو 4–20 مللي أمبير للـPLC." },
+          { t: "h", text: "القاعدتان" },
+          { t: "list", items: [
+            "المدخلين بيسحبوا تيار صفر تقريبًا (مقاومة دخل عالية جدًا).",
+            "مع التغذية العكسية، الشريحة بتخلي جهد المدخلين متساوي (virtual short) — يعني V+ = V−."
+          ] },
+          { t: "formula", tex: "التوصيل العكسي: Vout = −(Rf ÷ Rin) × Vin", note: "الإشارة مقلوبة، والتكبير نسبة المقاومتين. {{اشتقاق}} من V− = V+ = 0 (الأرضي الافتراضي) والتيار في Rin = التيار في Rf." },
+          { t: "formula", tex: "غير العكسي: Vout = (1 + Rf ÷ Rin) × Vin", note: "{{اشتقاق}} من V− = Vin، وتيار المقاومتين من الخرج للأرضي." },
+          { t: "sim", kind: "opampGain", title: "احسب الخرج في التوصيلين" },
+          { t: "callout", kind: "warn", title: "الخرج مش بيعدي التغذية", text: "الـop-amp مش بيطلع جهد أعلى من تغذيته. لو التكبير المطلوب بيطلع خرج أكبر من التغذية، الخرج بيقف عند الحد (clipping) والإشارة تتشوه. احسب المدى قبل ما تختار المقاومات." }
+        ],
+        factory: {
+          title: "مثال — إشارة خلية حمل ضعيفة",
+          body: [
+            "خلية حمل بتطلع 2 مللي فولت لكل فولت تغذية عند الحمل الكامل — إشارة صغيرة جدًا.",
+            "المطلوب: تحويلها لمدى 0–10 فولت يدخل على مدخل تناظري في PLC.",
+            "بتكبير 500 مرة: إشارة 20 مللي فولت تبقى 10 فولت. المقاومات: Rf = 499 كيلو، Rin = 1 كيلو في التوصيل غير العكسي.",
+            "لازم تغذية مناسبة (مثلاً ±15 فولت) عشان الخرج يوصل 10 فولت من غير تشوه، وتصفية للضوضاء قبل المكبر.",
+            "الدرس: التكبير لوحده مش كفاية — التغذية والتصفية هما اللي بيخلوا القراءة مستقرة."
+          ]
+        },
+        exercise: {
+          q: "توصيل عكسي بـRin = 10 كيلو وRf = 100 كيلو، والدخل 0.5 فولت. الخرج؟",
+          options: ["−5 فولت", "+5 فولت", "−0.05 فولت"],
+          answerIndex: 0,
+          answer: "الصح الأول. التكبير = −(Rf ÷ Rin) = −(100 ÷ 10) = −10، والخرج = −10 × 0.5 = −5 فولت. الإشارة السالبة معناها إن التوصيل العكسي بيقلب الإشارة — لو محتاج إشارة موجبة استخدم التوصيل غير العكسي أو أضف مرحلة عكس تانية."
+        },
+        refs: [
+          { title: "TI SLOA066 — تطبيقات مكبر العمليات وتوصيلات التكبير", url: "https://www.ti.com/lit/an/sloa066/sloa066.pdf", src: "Texas Instruments" }
+        ]
+      },
+      {
+        id: "u5",
+        title: "من الإلكترونيات للتحكم: مداخل ومخارج",
+        min: 15,
+        goals: [
+          "تفرق بين مدخل sink وsource وتختار الحساس المناسب.",
+          "تعرف ليه 24 فولت هو الجهد الشائع في التحكم.",
+          "تفهم الفرق بين الإشارة الرقمية والتناظرية في التوصيل.",
+          "تعرف أخطاء التوصيل اللي بتحرق المداخل."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "p", text: "بعد ما الإشارة اتظبطت إلكترونيًا، بتدخل على الـPLC. أهم قرار هنا: الحساس بيدي موجب ولا سالب، والمدخل مستني إيه. الحساس والمدخل لازم يكونوا متوافقين، وإلا الإشارة مش هتتقري." },
+          { t: "sim", kind: "ioWiring", title: "وصّل الحساس بالمدخل الصح" },
+          { t: "table", head: ["الحساس", "بيطلع إيه", "المدخل المناسب"], rows: [
+            ["PNP (sourcing)", "بيوصل الموجب للمدخل عند وجود هدف", "مدخل sink (بيستقبل موجب)"],
+            ["NPN (sinking)", "بيوصل السالب للمدخل عند وجود هدف", "مدخل source (بيستقبل سالب)"],
+            ["تناظري 4–20 مللي", "تيار مستمر بيتناسب مع القياس", "مدخل تناظري 4–20 مللي (مش مدخل رقمي)"]
+          ] },
+          { t: "p", text: "{{ممارسة}} 24 فولت مستمر هو الجهد الشائع في دوائر التحكم الصناعية لأنه بيقلل مخاطر الصعقة مقارنة بالجهد العالي، وبيقلل فقد الجهد على المسافات الطويلة، والأجهزة متوفرة بيه. الجهد ده بيتم التأكد منه من كتالوج الجهاز، مش من العادة." },
+          { t: "list", items: [
+            "مدخل رقمي بيقرا حالتين: موجود / مش موجود (1 أو 0).",
+            "مدخل تناظري بيقرا مدى: 0–10 فولت أو 4–20 مللي أمبير.",
+            "مخرج رقمي بيشغّل ريلاي أو صمام — وبيحتاج دايود حر على الحمل الحثي.",
+            "مخرج تناظري بيغذي مغير سرعة أو صمام نسبي — ويتأكد من نوع الإشارة المطلوب (جهد أو تيار)."
+          ] },
+          { t: "callout", kind: "warn", title: "الأخطاء اللي بتحرق المداخل", text: "توصيل 24 فولت على مدخل تناظري، أو عكس قطبية التغذية، أو توصيل حمل حثي على مخرج بدون دايود، أو خلط PNP مع مدخل مش متوافق. كلها أخطاء توصيل بسيطة ونتيجتها لوحة تحكم بتتغير — وكلها بتتكشف بمراجعة مخطط التوصيل قبل التغذية." }
+        ],
+        factory: {
+          title: "مثال — حساس قريب مش بيقرا",
+          body: [
+            "حساس PNP على مدخل في PLC، وكل الحساسات شغالة ما عدا واحد.",
+            "السبب: المدخل ده متظبط source (بيستقبل سالب)، والحساس بيطلع موجب.",
+            "الحل المؤقت: تغيير إعداد المدخل. الحل الصح: توحيد نوع الحساسات على مستوى المشروع وتوثيقه.",
+            "الدرس: خلط PNP وNPN في نفس اللوحة ممكن، لكن لازم يتوثق في المخطط وإلا كل إضافة جديدة بتعمل نفس المشكلة."
+          ]
+        },
+        exercise: {
+          q: "حساس PNP على مدخل PLC مظبوط source. إيه اللي يحصل؟",
+          options: ["هيشتغل عادي، النوع مش مهم", "الإشارة مش هتتقري — لازم المدخل يبقى sink أو يتغير الحساس لـNPN", "المدخل هيحرق"],
+          answerIndex: 1,
+          answer: "الصح التاني. PNP بيطلع موجب على الإشارة، والمدخل source بيدور على سالب — فالحالتين مش متوافقين والإشارة مش هتتقري (وغالبًا هتفضل 0 دايمًا). الحل: تغيير إعداد المدخل لـsink أو استبدال الحساس بـNPN، وتوحيد النوع في المشروع كله. المدخل مايحرقش من عدم التوافق، لكن بيحرق من توصيل جهد أعلى من المسموح."
+        },
+        refs: [
+          { title: "Galco — شرح توصيل حساسات PNP وNPN", url: "https://www.galco.com/engineering-reference/pnp-npn-sensor-wiring", src: "Galco Engineering Reference" },
+          { title: "Control.com — لماذا 4–20 مللي أمبير في التحكم الصناعي", url: "https://control.com/technical-articles/why-is-4-20-ma-current-used-for-industrial-analog-controls/", src: "Control.com" }
+        ]
+      }
+    ]
+  };
+})();
 /* ربط المحاكاة التفاعلية بالوحدات */
 (function () {
   var M = window.MODULES || {};
@@ -4219,6 +4466,205 @@ window.MODULES.m1 = {
         }).join("");
       }
       [sel, x, ms].forEach(function (e) { e.addEventListener("input", upd); e.addEventListener("change", upd); });
+      upd();
+    }
+  };
+})();
+/* محاكاة موديول الإلكترونيات */
+(function () {
+  "use strict";
+  window.SIMS = window.SIMS || {};
+  var SIMS = window.SIMS;
+
+  /* ---------- 1) كود ألوان المقاومة ---------- */
+  var COLORS = [
+    { n: "أسود", v: 0, hex: "#111" }, { n: "بني", v: 1, hex: "#7b4a12" },
+    { n: "أحمر", v: 2, hex: "#c0392b" }, { n: "برتقالي", v: 3, hex: "#d35400" },
+    { n: "أصفر", v: 4, hex: "#d4ac0d" }, { n: "أخضر", v: 5, hex: "#1e8449" },
+    { n: "أزرق", v: 6, hex: "#1f4e79" }, { n: "بنفسجي", v: 7, hex: "#6c3483" },
+    { n: "رمادي", v: 8, hex: "#7f8c8d" }, { n: "أبيض", v: 9, hex: "#d5d8dc" }
+  ];
+
+  SIMS.resColor = {
+    html: function () {
+      function opts(id, sel) {
+        return COLORS.map(function (c) {
+          return '<option value="' + c.v + '"' + (c.v === sel ? " selected" : "") + ">" + c.n + "</option>";
+        }).join("");
+      }
+      return '' +
+        '<div class="sim-row"><label>اللون الأول</label><select class="sim-sel" data-k="a">' + opts("a", 1) + '</select></div>' +
+        '<div class="sim-row"><label>اللون التاني</label><select class="sim-sel" data-k="b">' + opts("b", 0) + '</select></div>' +
+        '<div class="sim-row"><label>المضاعف</label><select class="sim-sel" data-k="m">' + opts("m", 2) + '</select></div>' +
+        '<div class="sim-row"><label>التفاوت</label><select class="sim-sel" data-k="t"><option value="5" selected>ذهبي ±5%</option><option value="10">فضي ±10%</option><option value="1">بني ±1%</option><option value="2">أحمر ±2%</option></select></div>' +
+        '<div class="sim-out"><div class="sim-big"><span>القيمة</span><strong data-out="val">—</strong><small>أوم</small></div>' +
+        '<div class="sim-big"><span>المدى</span><strong data-out="tol">—</strong><small>أوم</small></div></div>' +
+        '<div class="cut-panel" data-out="txt"></div>';
+    },
+    init: function (root) {
+      function upd() {
+        var a = +root.querySelector('[data-k="a"]').value, b = +root.querySelector('[data-k="b"]').value,
+          m = +root.querySelector('[data-k="m"]').value, t = +root.querySelector('[data-k="t"]').value;
+        var R = (a * 10 + b) * Math.pow(10, m);
+        var d = R * t / 100;
+        var disp = R >= 1000 ? (R / 1000).toFixed(R % 1000 === 0 ? 0 : 1) + " كيلو أوم" : R + " أوم";
+        root.querySelector('[data-out="val"]').textContent = disp;
+        root.querySelector('[data-out="tol"]').textContent = "±" + d.toFixed(0) + " أوم";
+        root.querySelector('[data-out="txt"]').innerHTML = "<b>الحساب:</b> (" + a + " × 10 + " + b + ") × 10^" + m +
+          " = " + R + " أوم، والتفاوت ±" + t + "% يعني من " + (R - d).toFixed(0) + " لـ" + (R + d).toFixed(0) + " أوم.";
+      }
+      root.querySelectorAll("select").forEach(function (s) { s.addEventListener("change", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 2) شحن المكثف ---------- */
+  SIMS.rcCharge = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>R (كيلو أوم)</label><input type="range" class="sim-range" data-k="r" min="1" max="100" step="1" value="10"><b class="sim-val" data-out="r">10</b></div>' +
+        '<div class="sim-row"><label>C (ميكروفاراد)</label><input type="range" class="sim-range" data-k="c" min="10" max="1000" step="10" value="100"><b class="sim-val" data-out="c">100</b></div>' +
+        '<div class="sim-row"><label>الزمن (ثانية)</label><input type="range" class="sim-range" data-k="t" min="0" max="5" step="0.1" value="1"><b class="sim-val" data-out="t">1</b></div>' +
+        '<div class="sim-out"><div class="sim-big"><span>τ</span><strong data-out="tau">—</strong><small>ثانية</small></div>' +
+        '<div class="sim-big"><span>الجهد بعد الزمن</span><strong data-out="v">—</strong><small>%</small></div></div>' +
+        '<div class="sim-bar"><i data-out="bar" style="width:63%"></i></div>' +
+        '<div class="sim-formula">V(t) = V × (1 − e^(−t ÷ τ)) &nbsp;·&nbsp; τ = R × C</div>' +
+        '<div class="sim-note">حرّك المؤشرات وشوف τ بتتغير. عند t = τ الجهد بيوصل 63%، وعند 5τ بيعتبر المكثف اتشحن.</div>';
+    },
+    init: function (root) {
+      function upd() {
+        var R = +root.querySelector('[data-k="r"]').value * 1000;
+        var C = +root.querySelector('[data-k="c"]').value * 1e-6;
+        var T = +root.querySelector('[data-k="t"]').value;
+        var tau = R * C;
+        var pct = (1 - Math.exp(-T / tau)) * 100;
+        root.querySelector('[data-out="r"]').textContent = (R / 1000).toFixed(0);
+        root.querySelector('[data-out="c"]').textContent = (C * 1e6).toFixed(0);
+        root.querySelector('[data-out="t"]').textContent = T.toFixed(1);
+        root.querySelector('[data-out="tau"]').textContent = tau < 1 ? (tau * 1000).toFixed(0) + " مللي" : tau.toFixed(2);
+        root.querySelector('[data-out="v"]').textContent = pct.toFixed(1);
+        root.querySelector('[data-out="bar"]').style.width = Math.min(100, pct) + "%";
+      }
+      root.querySelectorAll('input[type="range"]').forEach(function (r) { r.addEventListener("input", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 3) المقوم والتمويج ---------- */
+  SIMS.rectifier = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>جهد الملف الثانوي (Vrms)</label><input type="number" class="sim-num" data-k="v" value="24" step="1" min="1"></div>' +
+        '<div class="sim-row"><label>تيار الحمل (أمبير)</label><input type="number" class="sim-num" data-k="i" value="1" step="0.1" min="0.1"></div>' +
+        '<div class="sim-row"><label>مكثف التنعيم (ميكروفاراد)</label><select class="sim-sel" data-k="c"><option value="1000">1000</option><option value="2200">2200</option><option value="4700" selected>4700</option><option value="10000">10000</option></select></div>' +
+        '<div class="sim-row"><label>تردد الشبكة</label><select class="sim-sel" data-k="f"><option value="50" selected>50 هرتز</option><option value="60">60 هرتز</option></select></div>' +
+        '<div class="cut-panel" data-out="res"></div>' +
+        '<div class="sim-note">Vdc(قمة) = √2 × Vrms − 2 × Vf، والتمويج Vr ≈ I ÷ (2 × f × C). الهبوط الأمامي للدايود من داتاشيت الدايود.</div>';
+    },
+    init: function (root) {
+      function upd() {
+        var V = +root.querySelector('[data-k="v"]').value || 0,
+          I = +root.querySelector('[data-k="i"]').value || 0,
+          C = +root.querySelector('[data-k="c"]').value * 1e-6,
+          f = +root.querySelector('[data-k="f"]').value;
+        var peak = Math.SQRT2 * V - 1.4;
+        var ripple = I / (2 * f * C);
+        var avg = peak - ripple / 2;
+        root.querySelector('[data-out="res"]').innerHTML =
+          "<b>قمة الجهد المستمر:</b> " + peak.toFixed(1) + " فولت<br>" +
+          "<b>التمويج:</b> " + ripple.toFixed(2) + " فولت من قمة لقمة<br>" +
+          "<b>الجهد المتوسط:</b> حوالي " + avg.toFixed(1) + " فولت<br>" +
+          (ripple > 2 ? '<span class="warn">⚠ تمويج كبير — كبّر المكثف أو قلل الحمل.</span>' : '<span class="ok">✔ تمويج مقبول لحمل التحكم.</span>');
+      }
+      root.querySelectorAll("input,select").forEach(function (e) { e.addEventListener("input", upd); e.addEventListener("change", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 4) الترانزستور كمفتاح ---------- */
+  SIMS.transistorSwitch = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>تيار الحمل Ic (مللي أمبير)</label><input type="number" class="sim-num" data-k="ic" value="40" step="5" min="1"></div>' +
+        '<div class="sim-row"><label>hFE</label><input type="number" class="sim-num" data-k="h" value="100" step="10" min="10"></div>' +
+        '<div class="sim-row"><label>جهد التحكم (فولت)</label><input type="number" class="sim-num" data-k="v" value="24" step="1" min="3"></div>' +
+        '<div class="sim-row"><label>Vbe (فولت)</label><input type="number" class="sim-num" data-k="vbe" value="0.7" step="0.1" min="0.2"></div>' +
+        '<div class="cut-panel" data-out="res"></div>';
+    },
+    init: function (root) {
+      var STD = [100, 220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800, 10000, 15000, 22000, 47000];
+      function upd() {
+        var ic = (+root.querySelector('[data-k="ic"]').value || 0) / 1000,
+          h = +root.querySelector('[data-k="h"]').value || 1,
+          v = +root.querySelector('[data-k="v"]').value || 0,
+          vbe = +root.querySelector('[data-k="vbe"]').value || 0.7;
+        var ibMin = ic / h, ib = ibMin * 3, rb = (v - vbe) / ib;
+        var pick = null;
+        for (var i = 0; i < STD.length; i++) { if (STD[i] <= rb) { pick = STD[i]; } }
+        var ibPick = pick ? (v - vbe) / pick : 0;
+        root.querySelector('[data-out="res"]').innerHTML =
+          "<b>أقل تيار قاعدة:</b> " + (ibMin * 1000).toFixed(2) + " مللي أمبير<br>" +
+          "<b>بمعامل أمان 3:</b> " + (ib * 1000).toFixed(2) + " مللي أمبير<br>" +
+          "<b>المقاومة المحسوبة:</b> " + Math.round(rb) + " أوم<br>" +
+          (pick ? "<b>أقرب قيمة قياسية:</b> " + pick + " أوم (تيار قاعدة " + (ibPick * 1000).toFixed(2) + " مللي أمبير)<br>" +
+            "<span class=\"ok\">✔ الترانزستور هيشتغل في التشبع.</span>" :
+            "<span class=\"no\">✖ المقاومة المطلوبة أقل من أصغر قيمة متاحة — استخدم دارة دارلينجتون أو موسفت.</span>");
+      }
+      root.querySelectorAll("input").forEach(function (e) { e.addEventListener("input", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 5) مكبر العمليات ---------- */
+  SIMS.opampGain = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>التوصيل</label><select class="sim-sel" data-k="mode"><option value="inv">عكسي (inverting)</option><option value="non">غير عكسي</option></select></div>' +
+        '<div class="sim-row"><label>Rin (كيلو أوم)</label><input type="number" class="sim-num" data-k="rin" value="10" step="1" min="1"></div>' +
+        '<div class="sim-row"><label>Rf (كيلو أوم)</label><input type="number" class="sim-num" data-k="rf" value="100" step="10" min="1"></div>' +
+        '<div class="sim-row"><label>الدخل (فولت)</label><input type="number" class="sim-num" data-k="vin" value="0.5" step="0.1"></div>' +
+        '<div class="sim-out"><div class="sim-big"><span>التكبير</span><strong data-out="g">—</strong><small>مرة</small></div>' +
+        '<div class="sim-big"><span>الخرج</span><strong data-out="vo">—</strong><small>فولت</small></div></div>' +
+        '<div class="cut-panel" data-out="res"></div>';
+    },
+    init: function (root) {
+      function upd() {
+        var mode = root.querySelector('[data-k="mode"]').value,
+          rin = +root.querySelector('[data-k="rin"]').value || 1,
+          rf = +root.querySelector('[data-k="rf"]').value || 1,
+          vin = +root.querySelector('[data-k="vin"]').value || 0;
+        var g = mode === "inv" ? -(rf / rin) : (1 + rf / rin);
+        var vo = g * vin;
+        root.querySelector('[data-out="g"]').textContent = g.toFixed(2);
+        root.querySelector('[data-out="vo"]').textContent = vo.toFixed(2);
+        root.querySelector('[data-out="res"]').innerHTML =
+          (mode === "inv" ? "<b>المعادلة:</b> Vout = −(Rf ÷ Rin) × Vin = −(" + rf + " ÷ " + rin + ") × " + vin + " = " + vo.toFixed(2) + " فولت"
+            : "<b>المعادلة:</b> Vout = (1 + Rf ÷ Rin) × Vin = (1 + " + rf + " ÷ " + rin + ") × " + vin + " = " + vo.toFixed(2) + " فولت") +
+          (Math.abs(vo) > 12 ? '<br><span class="warn">⚠ الخرج قريب من حدود التغذية — اتأكد من جهد التغذية ومنع التشوه (clipping).</span>' : "");
+      }
+      root.querySelectorAll("input,select").forEach(function (e) { e.addEventListener("input", upd); e.addEventListener("change", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 6) توصيل الحساس بالمدخل ---------- */
+  SIMS.ioWiring = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>نوع الحساس</label><select class="sim-sel" data-k="s"><option value="pnp">PNP (بيطلع موجب)</option><option value="npn">NPN (بيوصل سالب)</option></select></div>' +
+        '<div class="sim-row"><label>إعداد المدخل</label><select class="sim-sel" data-k="c"><option value="sink">sink (بيستقبل موجب)</option><option value="source">source (بيستقبل سالب)</option></select></div>' +
+        '<div class="cut-panel" data-out="res"></div>' +
+        '<div class="sim-note">PNP بيطلع +24 على الإشارة، ومدخل sink هو اللي بيستقبل ده. NPN بيسحب للسالب، ومدخل source هو اللي بيستقبله.</div>';
+    },
+    init: function (root) {
+      function upd() {
+        var s = root.querySelector('[data-k="s"]').value, c = root.querySelector('[data-k="c"]').value;
+        var ok = (s === "pnp" && c === "sink") || (s === "npn" && c === "source");
+        root.querySelector('[data-out="res"]').innerHTML = ok
+          ? '<b class="ok">✔ متوافق.</b><br>الإشارة هتتقري عادي: ' + (s === "pnp" ? "الحساس بيطلع موجب والمدخل sink بيستقبله." : "الحساس بيسحب للسالب والمدخل source بيستقبله.")
+          : '<b class="no">✖ مش متوافق.</b><br>الإشارة مش هتتقري (هتفضل 0 غالبًا). الحل: غيّر إعداد المدخل أو غيّر نوع الحساس، ووحّد النوع في المشروع كله.';
+      }
+      root.querySelectorAll("select").forEach(function (e) { e.addEventListener("change", upd); });
       upd();
     }
   };
