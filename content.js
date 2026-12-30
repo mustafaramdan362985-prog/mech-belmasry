@@ -189,14 +189,13 @@ window.CURRICULUM = {
       ]
     },
     {
-      id: "m12", n: 13, title: "الروبوتكس", icon: "🤖", status: "soon",
-      desc: "المحاور، الحركية، الذراع والمقبض، البرمجة والمسارات، والسلامة.",
+      id: "m12", n: 13, title: "الروبوتكس", icon: "🤖", status: "live",
+      desc: "المحاور والحمولة، الحركية، المقبض وقوة الشفط، البرمجة وزمن الدورة، ومسافة الأمان.",
       units: [
-        { id: "u1", title: "إيه هو الروبوت الصناعي والمحاور" },
-        { id: "u2", title: "الحركية (kinematics) ببساطة" },
-        { id: "u3", title: "الذراع والمقبض (gripper)" },
-        { id: "u4", title: "البرمجة والمسارات ونقاط التعليم" },
-        { id: "u5", title: "السلامة والتعاون مع الإنسان" }
+        { id: "u1", title: "إيه هو الروبوت الصناعي والمحاور", min: 14 },
+        { id: "u2", title: "الحركية (kinematics) ببساطة", min: 15 },
+        { id: "u3", title: "الذراع والمقبض: إزاي الروبوت بيمسك حاجة", min: 15 },
+        { id: "u4", title: "البرمجة والمسارات والسلامة", min: 16 }
       ]
     }
   ]
@@ -3859,6 +3858,195 @@ window.MODULES.m1 = {
     ]
   };
 })();
+/* الموديول 12 — الروبوتكس */
+(function () {
+  window.MODULES = window.MODULES || {};
+  window.MODULES.m12 = {
+    intro: "الروبوت الصناعي مش صندوق سحري: محاور بتتحرك، وذراع بطول معروف، وبرنامج بيوصّل نقطة لنقطة، وحماية بتحمي اللي واقف جنبه. الموديول ده بيفك الأربع حاجات دي بالأرقام.",
+    units: [
+      {
+        id: "u1",
+        title: "إيه هو الروبوت الصناعي والمحاور",
+        min: 14,
+        goals: [
+          "تعرف معنى 6 محاور وليه الرقم ده مش اختيار عشوائي.",
+          "تفرق بين حركة المحور (joint) وحركة الأداة في الفراغ (Cartesian).",
+          "تفهم معنى الحمولة (payload) والتكرارية (repeatability).",
+          "تعرف أنواع الروبوتات الصناعية الشائعة."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "p", text: "الروبوت الصناعي بيوصف حركته بعدد محاوره. كل محور بيضيف درجة حرية: 3 محاور بتوصل نقطة في الفراغ، و3 زيادة بتضبط اتجاه الأداة. عشان كده 6 محاور هو الرقم الشائع — مش لأنه أشهر، لأنه أقل عدد يقدر يوصل نقطة بأي اتجاه." },
+          { t: "table", head: ["النوع", "الشكل", "الاستخدام الشائع"], rows: [
+            ["مفصلي (articulated)", "6 محاور، زي الذراع", "لحام، مناولة، تجميع — الأكثر شيوعًا"],
+            ["SCARA", "4 محاور أفقية", "تجميع سريع وأحمال خفيفة"],
+            ["دلتا (delta)", "معلّق بذراعات متوازية", "تعبئة وتغليف سريع جدًا"],
+            ["كارتيزي (gantry)", "محاور خطية", "مساحات كبيرة، نقل وتحميل"]
+          ] },
+          { t: "p", text: "{{ممارسة}} التكرارية (repeatability) هي دقة رجوع الروبوت لنفس النقطة، وبتتكتب في داتاشيت كل روبوت كرقم بالمللي. الأرقام الشائعة لأحمال متوسطة في حدود أجزاء من المليم (مثلاً ±0.02 لـ±0.1 مم حسب الطراز) — والرقم النهائي من داتاشيت الموديل اللي هتشتريه، مش من كتالوج عام." },
+          { t: "list", items: [
+            "الحمولة (payload) بتشمل الأداة نفسها + القطعة + أي كابلات أو خراطيم مربوطة. أغلب الناس بيحسبوا القطعة بس وينسوا الأداة.",
+            "مدى الوصول (reach) بيتقاس من مركز القاعدة لأقصى نقطة — وبيقل لما تحط أداة طويلة.",
+            "سرعة المحور مش واحدة: المحاور القريبة من القاعدة أسرع في الحركة الخطية من البعيدة."
+          ] },
+          { t: "sim", kind: "robotReach", title: "احسب مدى الوصول والحمولة" },
+          { t: "callout", kind: "warn", title: "حمولة أكبر من المسموح", text: "لو حمّلت الروبوت أكتر من حمولته المقننة، التكرارية بتسوء والمحاور بتستهلك أسرع. الأثر مش بيبان أول يوم — بيبان بعد شهور في شكل اهتزاز وتأخير في الاستجابة." }
+        ],
+        factory: {
+          title: "مثال — روبوت مناولة بياخد 2 كجم زيادة",
+          body: [
+            "روبوت حمولته المقننة 10 كجم، مركّب عليه مقبض 2 كجم وقطعة 8 كجم.",
+            "المجموع 10 كجم = الحد بالظبط، وبعد تركيب حساس على المقبض بقى 11 كجم.",
+            "النتيجة: اهتزاز عند نهاية المسار، وتكرارية اتسوأت، وأخطاء وضع القطعة.",
+            "الحل: روبوت بحمولة أعلى أو تخفيف المقبض. الحساب بيتعمل بالمجموع الكامل، مش بوزن القطعة."
+          ]
+        },
+        exercise: {
+          q: "روبوت 6 محاور. إيه معنى الرقم 6؟",
+          options: ["بيتحرك في 6 اتجاهات بس", "6 درجات حرية: 3 لتحديد المكان في الفراغ و3 لتحديد اتجاه الأداة", "أقصى سرعة 6 متر/ثانية"],
+          answerIndex: 1,
+          answer: "الصح التاني. 6 درجات حرية: 3 تحدد موقع نقطة الأداة في الفراغ (x, y, z)، و3 تحدد اتجاهها (roll, pitch, yaw). أقل من 6 يعني مش هتقدر توصل نقطة بأي اتجاه — وأكتر من 6 بيستخدم في تطبيقات خاصة وبيزيد التعقيد."
+        },
+        refs: [
+          { title: "ISO 10218-1 — متطلبات سلامة الروبوتات الصناعية", url: "https://www.iso.org/standard/51330.html", src: "ISO" }
+        ]
+      },
+      {
+        id: "u2",
+        title: "الحركية (kinematics) ببساطة",
+        min: 15,
+        goals: [
+          "تحسب مكان الأداة من زوايا المحاور (kinematics أمامية).",
+          "تحسب الزوايا المطلوبة من مكان معروف في حالة ذراع بمحورين (kinematics عكسية).",
+          "تفهم ليه الحركية العكسية ممكن يكون ليها أكتر من حل.",
+          "تعرف ليه الروبوت بيتجنب أوضاع معينة (singularity)."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "h", text: "من الزوايا للمكان: kinematics أمامية" },
+          { t: "formula", tex: "x = L1·cos θ1 + L2·cos(θ1+θ2)", note: "y = L1·sin θ1 + L2·sin(θ1+θ2). L1 وL2 أطوال الذراع، وθ1 وθ2 زوايا المفاصل. {{اشتقاق}} من جمع المتجهات." },
+          { t: "p", text: "{{اشتقاق}} مثال: L1 = 0.4 م، L2 = 0.3 م، θ1 = 30°، θ2 = 45°. x = 0.4×cos30 + 0.3×cos75 = 0.346 + 0.078 = 0.424 م. y = 0.4×sin30 + 0.3×sin75 = 0.200 + 0.290 = 0.490 م." },
+          { t: "h", text: "من المكان للزوايا: kinematics عكسية" },
+          { t: "formula", tex: "cos θ2 = (x² + y² − L1² − L2²) ÷ (2·L1·L2)", note: "{{اشتقاق}} من قانون جيب التمام على مثلث الذراع. وبعد ما تطلع θ2، تطلع θ1 من هندسة المثلث." },
+          { t: "sim", kind: "armIK", title: "حرّك الذراع وشوف الحل" },
+          { t: "callout", kind: "warn", title: "أكتر من حل، ومش كلهم ينفعوا", text: "الحركية العكسية بترجع غالبًا حلين: «كوع لفوق» و«كوع لتحت». الروبوت بيفضل واحد حسب إعداداته، والاختيار الغلط بيخلي الذراع تخبط في نفسها أو في الماكينة. ولو الحل مش موجود (النقطة بعيدة عن متناول الذراع) البرنامج بيقف بخطأ." }
+        ],
+        factory: {
+          title: "مثال — نقطة على حدود المتناول",
+          body: [
+            "روبوت بذراع 1.2 متر، والبرنامج محدد نقطة على بعد 1.25 متر.",
+            "الحساب: النقطة خارج المتناول الأقصى (L1 + L2)، فالحركية العكسية ملهاش حل حقيقي.",
+            "سلوك الروبوت: بيقف برسالة خطأ أو بياخد أقرب نقطة — وده أخطر، لأن الحركة بتبقى غير متوقعة.",
+            "الحل: تحريك القاعدة أو الأداة، أو تقليل المسافة. التحقق من النقاط برمجيًا قبل التشغيل إجراء أساسي."
+          ]
+        },
+        exercise: {
+          q: "ذراع L1 = 0.5 م و L2 = 0.5 م. أقصى مسافة توصلها الأداة من القاعدة؟",
+          options: ["0.5 متر", "1.0 متر (L1 + L2 لما الذراع تبقى مستقيمة)", "0.25 متر"],
+          answerIndex: 1,
+          answer: "الصح التاني. أقصى مدى = مجموع أطوال الذراع = 1.0 متر لما المفاصل تبقى على استقامة واحدة. وأقل مدى = |L1 − L2| = صفر لو الذراعين متساويين، يعني فيه نقطة في المنتصف الذراع مش بتوصلها وهي في وضع مطوية. الحساب ده أول حاجة تتعمل قبل تصميم الخلية."
+        },
+        refs: [
+          { title: "ISO 9787 — أنظمة الإحداثيات ومصطلحات الحركة للروبوتات", url: "https://www.iso.org/standard/65667.html", src: "ISO" }
+        ]
+      },
+      {
+        id: "u3",
+        title: "الذراع والمقبض: إزاي الروبوت بيمسك حاجة",
+        min: 15,
+        goals: [
+          "تحسب قوة المقبض المطلوبة لحمل معين.",
+          "تفرق بين مقبض ميكانيكي وفاكيوم ومغناطيسي.",
+          "تفهم مركز الثقل وأثره على الاستقرار.",
+          "تعرف ليه القطعة بتقع أحيانًا مع إن الحساب صح."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "p", text: "المقبض هو اللي بيحوّل حركة الروبوت لقدرة على المناولة. اختياره بيتحدد من شكل القطعة وخامتها ووزنها وسرعة الحركة — مش من إن «فيه مقبض في المخزن»." },
+          { t: "table", head: ["النوع", "بيشتغل إزاي", "مناسب لـ", "مش مناسب لـ"], rows: [
+            ["ميكانيكي (فك)", "موتور أو هواء بيقفل فكين", "قطع صلبة بأشكال ثابتة", "قطع قابلة للانضغاط أو بأشكال متغيرة"],
+            ["فاكيوم (شفط)", "ضغط سالب بيمسك السطح", "أسطح ناعمة ومسطحة (كرتون، زجاج، بلاستيك)", "أسطح مسامية أو خشنّة"],
+            ["مغناطيسي", "مجال مغناطيسي", "قطع حديدية", "معادن غير حديدية أو بلاستيك"]
+          ] },
+          { t: "formula", tex: "F = P × A", note: "{{اشتقاق}} قوة الشفط = فرق الضغط × مساحة الكأس. مثال: ضغط سالب 0.6 بار = 60,000 باسكال، وكأس بمساحة 10 سم² = 0.001 م²، فالقوة = 60,000 × 0.001 = 60 نيوتن (يعادل حوالي 6 كجم)." },
+          { t: "sim", kind: "gripperForce", title: "احسب قوة الشفط المطلوبة" },
+          { t: "list", items: [
+            "{{ممارسة}} معامل أمان شائع في اختيار كؤوس الشفط: القوة المحسوبة تبقى أعلى من وزن القطعة بمرتين لثلاث مرات، لأن التسارع والصدمات بتزيد الحمل اللحظي.",
+            "كل ما مركز ثقل القطعة يبعد عن مركز المقبض، كل ما العزم على المقبض يزيد واحتمال الانزلاق يزيد.",
+            "الأسطح المبللة أو المغبرة بتقلل قوة الشفط — الاختبار الفعلي على القطعة الحقيقية مش رفاهية."
+          ] },
+          { t: "callout", kind: "warn", title: "بتقع مع إن الحساب صح", text: "أشهر أسباب وقوع القطعة: سطح مش نضيف، كأس شفط مش مناسب لخامة القطعة، تسارع أعلى من المحسوب، أو مركز ثقل بعيد. الحساب بيدي رقم البداية، والاختبار على القطعة الحقيقية هو اللي بيأكد." }
+        ],
+        factory: {
+          title: "مثال — كراتين بتقع في خط التعبئة",
+          body: [
+            "روبوت تعبئة بكؤوس شفط بيرفع كراتين 5 كجم، والكراتين بتقع أحيانًا عند التسارع.",
+            "الحساب: كأس واحد بمساحة 20 سم² وضغط سالب 0.4 بار بيدي حوالي 80 نيوتن، أي ما يعادل 8 كجم نظريًا.",
+            "بس معامل الأمان لازم يبقى 2–3، والتسارع بيزود الحمل اللحظي — فكأس واحد على الحد.",
+            "الحل: كأسين أو تكبير المساحة. الدرس: الحساب النظري مش كفاية من غير معامل أمان."
+          ]
+        },
+        exercise: {
+          q: "قطعة 4 كجم، وكأس شفط بمساحة 10 سم² وضغط سالب 0.5 بار. ينفع كأس واحد؟",
+          options: ["ينفع، القوة 50 نيوتن أكبر من 40 نيوتن", "الأفضل كأسين — القوة النظرية 50 نيوتن تعادل 5 كجم فقط، ومعامل الأمان المطلوب 2–3 مش متحقق", "مينفعش خالص"],
+          answerIndex: 1,
+          answer: "الصح التاني. 0.5 بار = 50,000 باسكال، والمساحة 10 سم² = 0.001 م²، فالقوة = 50 نيوتن ≈ 5 كجم. القطعة 4 كجم يعني معامل الأمان 1.25 بس — أقل من المطلوب (2–3) بكتير. الحل: كأسين (10 كجم نظرية) أو كأس أكبر مساحة، مع اختبار فعلي على القطعة."
+        },
+        refs: [
+          { title: "Festo — أساسيات المقابض الهوائية والشفط", url: "https://www.festo.com/gb/en/e/blog/in-practice/pneumatic-pressure-what-it-is-and-how-to-optimise-it-id_4137370", src: "Festo" }
+        ]
+      },
+      {
+        id: "u4",
+        title: "البرمجة والمسارات والسلامة",
+        min: 16,
+        goals: [
+          "تفهم نقاط التعليم (teach points) وأنواع الحركة بينها.",
+          "تحسب زمن الدورة التقريبي وتفرق بين الحركة المفصلية والخطية.",
+          "تحسب مسافة الأمان المطلوبة حسب زمن استجابة النظام.",
+          "تعرف متطلبات السلامة الأساسية حول الروبوت."
+        ],
+        blocks: [
+          { t: "legend" },
+          { t: "h", text: "البرمجة: نقاط وحركة" },
+          { t: "list", items: [
+            "نقطة تعليم (teach point): بتسجّل مكان الأداة باليد أو بالجويستيك، والبرنامج بيروح لها بعد كده.",
+            "حركة مفصلية (joint): أسرع وأقصر في زمن التنفيذ، لكن المسار في الفراغ مش مستقيم.",
+            "حركة خطية (linear): المسار مستقيم ومضمون، لكن أبطأ وغالبًا محتاجة مسار آمن.",
+            "حركة دائرية (circular): للقطع الدائرية زي اللحام على محيط."
+          ] },
+          { t: "p", text: "{{ممارسة}} زمن الدورة بيتحسب من مجموع أزمنة الحركات + أزمنة فتح وإغلاق المقبض + زمن أي عملية (لحام، برشمة). الأرقام الحقيقية بتتقاس على الروبوت نفسه — الحساب النظري بيستخدم للتخطيط، والقياس هو الحكم." },
+          { t: "sim", kind: "cycleTime", title: "احسب زمن الدورة لخط بسيط" },
+          { t: "h", text: "السلامة: مسافة الأمان بالأرقام" },
+          { t: "formula", tex: "S = K × T + C", note: "{{اشتقاق}} S مسافة الأمان، K سرعة اقتراب الشخص (قيمة قياسية معتمدة في الحساب)، T زمن استجابة النظام كله (كشف + إيقاف)، وC مسافة إضافية حسب نوع الكاشف. المعادلة من مواصفة مسافات الأمان (ISO 13855)، والقيم من المواصفة والكاشف." },
+          { t: "p", text: "{{اشتقاق}} مثال: لو T = 0.3 ثانية وK = 1600 مم/ثانية (سرعة المشي المستخدمة في الحساب القياسي)، يبقى S = 480 مم + C. يعني السياج أو حاجز الضوء لازم يكون بعيد 480 مم على الأقل + مسافة الكاشف — مش لازق في الروبوت." },
+          { t: "sim", kind: "safetyDistance", title: "احسب مسافة الأمان" },
+          { t: "p", text: "{{معيار}} ISO 10218-1 وISO 10218-2 بتحط متطلبات سلامة الروبوت الصناعي (الروبوت نفسه والخلايا). وفي الروبوتات التعاونية فيه ISO/TS 15066 بتحط حدود القوة والضغط في التلامس. الأرقام النهائية من المواصفات والكاشف المستخدم." },
+          { t: "callout", kind: "warn", title: "زر التوقف مش خطة سلامة", text: "زر الإيقاف الطارئ إجراء أخير، مش حماية أساسية. الحماية الأساسية هي منع الوصول (سياج، حاجز ضوء) + حساب مسافة أمان صح + تدريب + إجراءات عمل مكتوبة. أي خلية روبوت من غير تحليل مخاطر مكتوب تعتبر ناقصة." }
+        ],
+        factory: {
+          title: "مثال — حاجز ضوء قريب أوي",
+          body: [
+            "خلية لحام، حاجز ضوء على بعد 200 مم من منطقة الخطر، وزمن استجابة النظام 0.35 ثانية.",
+            "الحساب: S = 1600 × 0.35 = 560 مم + C. المسافة المركبة 200 مم أقل بكتير من المطلوب.",
+            "المعنى: الشخص يقدر يوصل للخطر قبل ما الروبوت يوقف — الحاجز موجود بس مش بيحمي.",
+            "الحل: تحريك الحاجز للمسافة المحسوبة أو تقليل زمن الاستجابة (كاشف أسرع/فرامل أحسن). الحساب هو اللي بيقول، مش العادة."
+          ]
+        },
+        exercise: {
+          q: "زمن استجابة النظام 0.25 ثانية. مسافة الأمان الأساسية (قبل C) كام؟",
+          options: ["1600 × 0.25 = 400 مم", "250 مم", "160 مم"],
+          answerIndex: 0,
+          answer: "الصح الأول. S = K × T = 1600 مم/ث × 0.25 ث = 400 مم، وبعدها بتضيف C حسب نوع الكاشف. لو المسافة الفعلية أقل من 400 + C، الحماية مش كافية — والحل تقليل زمن الاستجابة أو زيادة المسافة، مش تقليل الحساب."
+        },
+        refs: [
+          { title: "ISO 10218-1 — الروبوتات الصناعية: متطلبات السلامة", url: "https://www.iso.org/standard/51330.html", src: "ISO" },
+          { title: "ISO/TS 15066 — الروبوتات التعاونية: حدود القوة والضغط", url: "https://www.iso.org/standard/62996.html", src: "ISO" }
+        ]
+      }
+    ]
+  };
+})();
 /* ربط المحاكاة التفاعلية بالوحدات */
 (function () {
   var M = window.MODULES || {};
@@ -4968,6 +5156,169 @@ window.MODULES.m1 = {
         root.querySelector('[data-out="txt"]').innerHTML =
           "<b>الحساب:</b> كل نبضة = " + p + " ÷ " + s + " = " + perPulse.toFixed(4) + " مم، والمسافة " + d +
           " مم محتاجة " + Math.round(pulses) + " نبضة.<br>زاوية الخطوة = 360 ÷ " + s + " = " + (360 / s).toFixed(2) + "°.";
+      }
+      root.querySelectorAll("input,select").forEach(function (e) { e.addEventListener("input", upd); e.addEventListener("change", upd); });
+      upd();
+    }
+  };
+})();
+/* محاكاة موديول الروبوتكس */
+(function () {
+  "use strict";
+  window.SIMS = window.SIMS || {};
+  var SIMS = window.SIMS;
+
+  /* ---------- 1) الحمولة ومدى الوصول ---------- */
+  SIMS.robotReach = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>الحمولة المقننة (كجم)</label><input type="number" class="sim-num" data-k="p" value="10" step="1" min="1"></div>' +
+        '<div class="sim-row"><label>وزن المقبض (كجم)</label><input type="number" class="sim-num" data-k="t" value="2" step="0.5" min="0"></div>' +
+        '<div class="sim-row"><label>وزن القطعة (كجم)</label><input type="number" class="sim-num" data-k="w" value="7" step="0.5" min="0"></div>' +
+        '<div class="sim-row"><label>كابلات وملحقات (كجم)</label><input type="number" class="sim-num" data-k="c" value="0.5" step="0.1" min="0"></div>' +
+        '<div class="cut-panel" data-out="res"></div>';
+    },
+    init: function (root) {
+      function upd() {
+        var p = +root.querySelector('[data-k="p"]').value || 0,
+          t = +root.querySelector('[data-k="t"]').value || 0,
+          w = +root.querySelector('[data-k="w"]').value || 0,
+          c = +root.querySelector('[data-k="c"]').value || 0;
+        var total = t + w + c, use = p > 0 ? total / p * 100 : 0;
+        var cls = use > 100 ? "no" : (use > 85 ? "warn" : "ok");
+        var verdict = use > 100 ? "✖ فوق الحمولة المقننة — التكرارية هتسوء والمحاور هتستهلك أسرع." :
+          (use > 85 ? "⚠ قريب من الحد — هامش صغير، أي إضافة هتخرجك عن المسموح." : "✔ داخل الحد بهامش مريح.");
+        root.querySelector('[data-out="res"]').innerHTML =
+          "<b>إجمالي الحمل:</b> " + total.toFixed(1) + " كجم (مقبض " + t + " + قطعة " + w + " + ملحقات " + c + ")<br>" +
+          "<b>النسبة من الحمولة المقننة:</b> " + use.toFixed(0) + "%<br>" +
+          '<b class="' + cls + '">' + verdict + "</b>";
+      }
+      root.querySelectorAll("input").forEach(function (e) { e.addEventListener("input", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 2) حركية الذراع ---------- */
+  SIMS.armIK = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>L1 (متر)</label><input type="number" class="sim-num" data-k="l1" value="0.4" step="0.05" min="0.05"></div>' +
+        '<div class="sim-row"><label>L2 (متر)</label><input type="number" class="sim-num" data-k="l2" value="0.3" step="0.05" min="0.05"></div>' +
+        '<div class="sim-row"><label>θ1 (درجة)</label><input type="range" class="sim-range" data-k="t1" min="0" max="180" step="1" value="30"><b class="sim-val" data-out="t1">30</b></div>' +
+        '<div class="sim-row"><label>θ2 (درجة)</label><input type="range" class="sim-range" data-k="t2" min="-150" max="150" step="1" value="45"><b class="sim-val" data-out="t2">45</b></div>' +
+        '<div class="sim-out"><div class="sim-big"><span>x</span><strong data-out="x">—</strong><small>متر</small></div>' +
+        '<div class="sim-big"><span>y</span><strong data-out="y">—</strong><small>متر</small></div></div>' +
+        '<div class="cut-panel" data-out="res"></div>' +
+        '<div class="sim-note">دي الحركية الأمامية: من الزوايا للمكان. الحركية العكسية (من المكان للزوايا) هي اللي الروبوت بيحسبها، وممكن يكون ليها أكتر من حل.</div>';
+    },
+    init: function (root) {
+      function upd() {
+        var l1 = +root.querySelector('[data-k="l1"]').value || 0,
+          l2 = +root.querySelector('[data-k="l2"]').value || 0,
+          a1 = +root.querySelector('[data-k="t1"]').value * Math.PI / 180,
+          a2 = +root.querySelector('[data-k="t2"]').value * Math.PI / 180;
+        var x = l1 * Math.cos(a1) + l2 * Math.cos(a1 + a2);
+        var y = l1 * Math.sin(a1) + l2 * Math.sin(a1 + a2);
+        root.querySelector('[data-out="t1"]').textContent = root.querySelector('[data-k="t1"]').value;
+        root.querySelector('[data-out="t2"]').textContent = root.querySelector('[data-k="t2"]').value;
+        root.querySelector('[data-out="x"]').textContent = x.toFixed(3);
+        root.querySelector('[data-out="y"]').textContent = y.toFixed(3);
+        var r = Math.sqrt(x * x + y * y);
+        var reach = l1 + l2, inner = Math.abs(l1 - l2);
+        var msg = "<b>المسافة من القاعدة:</b> " + r.toFixed(3) + " متر<br><b>أقصى مدى:</b> " + reach.toFixed(2) + " متر، <b>أقل مدى:</b> " + inner.toFixed(2) + " متر<br>";
+        msg += (r > reach || r < inner) ? '<span class="no">✖ النقطة خارج المنطقة اللي الذراع بتوصلها.</span>' : '<span class="ok">✔ النقطة داخل متناول الذراع.</span>';
+        root.querySelector('[data-out="res"]').innerHTML = msg;
+      }
+      root.querySelectorAll("input").forEach(function (e) { e.addEventListener("input", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 3) قوة المقبض ---------- */
+  SIMS.gripperForce = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>عدد كؤوس الشفط</label><input type="number" class="sim-num" data-k="n" value="2" step="1" min="1"></div>' +
+        '<div class="sim-row"><label>مساحة الكأس (سم²)</label><input type="number" class="sim-num" data-k="a" value="10" step="1" min="1"></div>' +
+        '<div class="sim-row"><label>الضغط السالب (بار)</label><input type="number" class="sim-num" data-k="p" value="0.5" step="0.1" min="0.1"></div>' +
+        '<div class="sim-row"><label>وزن القطعة (كجم)</label><input type="number" class="sim-num" data-k="m" value="4" step="0.5" min="0.1"></div>' +
+        '<div class="cut-panel" data-out="res"></div>';
+    },
+    init: function (root) {
+      function upd() {
+        var n = +root.querySelector('[data-k="n"]').value || 1,
+          a = +root.querySelector('[data-k="a"]').value || 0,
+          p = +root.querySelector('[data-k="p"]').value || 0,
+          m = +root.querySelector('[data-k="m"]').value || 0;
+        var F = n * (p * 100000) * (a / 10000);
+        var W = m * 9.81;
+        var sf = W > 0 ? F / W : 0;
+        var cls = sf >= 2 ? "ok" : (sf >= 1.3 ? "warn" : "no");
+        root.querySelector('[data-out="res"]').innerHTML =
+          "<b>قوة الشفط الكلية:</b> " + F.toFixed(0) + " نيوتن (" + (F / 9.81).toFixed(1) + " كجم مكافئة)<br>" +
+          "<b>وزن القطعة:</b> " + W.toFixed(0) + " نيوتن<br>" +
+          "<b>معامل الأمان:</b> " + sf.toFixed(2) + "<br>" +
+          '<b class="' + cls + '">' + (sf >= 2 ? "✔ كفاية مع هامش (2+)." : (sf >= 1.3 ? "⚠ هامش صغير — زوّد كأس أو كبّر المساحة." : "✖ مش كفاية — القطعة هتقع عند التسارع.")) + "</b>";
+      }
+      root.querySelectorAll("input").forEach(function (e) { e.addEventListener("input", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 4) زمن الدورة ---------- */
+  SIMS.cycleTime = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>عدد الحركات في الدورة</label><input type="number" class="sim-num" data-k="n" value="6" step="1" min="1"></div>' +
+        '<div class="sim-row"><label>متوسط زمن الحركة (ثانية)</label><input type="number" class="sim-num" data-k="t" value="1.2" step="0.1" min="0.1"></div>' +
+        '<div class="sim-row"><label>زمن فتح/غلق المقبض (ثانية)</label><input type="number" class="sim-num" data-k="g" value="0.4" step="0.1" min="0"></div>' +
+        '<div class="sim-row"><label>زمن العملية نفسها (ثانية)</label><input type="number" class="sim-num" data-k="p" value="1.5" step="0.5" min="0"></div>' +
+        '<div class="sim-out"><div class="sim-big"><span>زمن الدورة</span><strong data-out="c">—</strong><small>ثانية</small></div>' +
+        '<div class="sim-big"><span>في الساعة</span><strong data-out="h">—</strong><small>دورة</small></div></div>' +
+        '<div class="cut-panel" data-out="res"></div>';
+    },
+    init: function (root) {
+      function upd() {
+        var n = +root.querySelector('[data-k="n"]').value || 0,
+          t = +root.querySelector('[data-k="t"]').value || 0,
+          g = +root.querySelector('[data-k="g"]').value || 0,
+          p = +root.querySelector('[data-k="p"]').value || 0;
+        var cyc = n * t + 2 * g + p;
+        var perHour = cyc > 0 ? 3600 / cyc : 0;
+        root.querySelector('[data-out="c"]').textContent = cyc.toFixed(1);
+        root.querySelector('[data-out="h"]').textContent = Math.round(perHour);
+        root.querySelector('[data-out="res"]').innerHTML =
+          "<b>الحساب:</b> (" + n + " × " + t + ") + (2 × " + g + ") + " + p + " = " + cyc.toFixed(1) + " ثانية<br>" +
+          "<b>الإنتاجية النظرية:</b> " + Math.round(perHour) + " دورة/ساعة<br>" +
+          '<span class="warn">⚠ ده حساب نظري — القياس على الروبوت الحقيقي هو الحكم، وزمن التسارع والتباطؤ بيزود الفرق.</span>';
+      }
+      root.querySelectorAll("input").forEach(function (e) { e.addEventListener("input", upd); });
+      upd();
+    }
+  };
+
+  /* ---------- 5) مسافة الأمان ---------- */
+  SIMS.safetyDistance = {
+    html: function () {
+      return '' +
+        '<div class="sim-row"><label>زمن استجابة النظام T (ثانية)</label><input type="number" class="sim-num" data-k="t" value="0.3" step="0.05" min="0.05"></div>' +
+        '<div class="sim-row"><label>سرعة الاقتراب K (مم/ث)</label><select class="sim-sel" data-k="k"><option value="1600" selected>1600 — مشي سريع</option><option value="2000">2000</option><option value="1000">1000</option></select></div>' +
+        '<div class="sim-row"><label>C حسب نوع الكاشف (مم)</label><input type="number" class="sim-num" data-k="c" value="0" step="10" min="0"></div>' +
+        '<div class="sim-out"><div class="sim-big"><span>مسافة الأمان S</span><strong data-out="s">—</strong><small>مم</small></div></div>' +
+        '<div class="cut-panel" data-out="res"></div>' +
+        '<div class="sim-note">S = K × T + C. القيم النهائية لـK وC من المواصفة ونوع الكاشف — الحساب هنا للتوضيح.</div>';
+    },
+    init: function (root) {
+      function upd() {
+        var t = +root.querySelector('[data-k="t"]').value || 0,
+          k = +root.querySelector('[data-k="k"]').value,
+          c = +root.querySelector('[data-k="c"]').value || 0;
+        var s = k * t + c;
+        root.querySelector('[data-out="s"]').textContent = Math.round(s);
+        root.querySelector('[data-out="res"]').innerHTML =
+          "<b>الحساب:</b> " + k + " × " + t + " = " + Math.round(k * t) + " مم، + C (" + c + ") = " + Math.round(s) + " مم<br>" +
+          "<b>المعنى:</b> الحاجز أو كاشف الوجود لازم يكون بعيد عن منطقة الخطر " + Math.round(s) + " مم على الأقل. لو أقرب، الشخص بيوصل قبل ما النظام يوقف.<br>" +
+          '<span class="warn">⚠ لو المسافة الفعلية أقل: قلل زمن الاستجابة (كاشف أسرع/فرامل) أو بعّد الحاجز.</span>';
       }
       root.querySelectorAll("input,select").forEach(function (e) { e.addEventListener("input", upd); e.addEventListener("change", upd); });
       upd();
