@@ -12,7 +12,11 @@ A free, Arabic-first mechatronics learning app. It runs in the browser and insta
 
 ## خريطة المشروع | Architecture
 
-[![Architecture diagram of mech-belmasry](architecture.svg)](https://gitdiagram.com/mustafaramdan362985-prog/mech-belmasry)
+<p align="center">
+  <a href="https://gitdiagram.com/mustafaramdan362985-prog/mech-belmasry">
+    <img src="architecture.svg" alt="Architecture diagram of mech-belmasry" width="640">
+  </a>
+</p>
 
 الخريطة التفاعلية: كل جزء فيها بيفتح الملف بتاعه على GitHub:
 https://gitdiagram.com/mustafaramdan362985-prog/mech-belmasry
